@@ -37,7 +37,8 @@ Before touching agent code, make sure your local machine can run everything offl
 - **Skills you learn:** Separating safe reads from unsafe writes, enforcing human approvals in code instead of prompts, fencing untrusted tool output, and measuring multi-trial consistency (`pass@k` vs. `pass^k`).
 - **Tools used in this stage:** Pi (`@earendil-works/pi-durable`), Promptfoo
 - **Other tools in this space:** LangGraph, OpenAI Agents SDK, Anthropic Agent SDK, Inspect AI, DeepEval
-- **Files for this stage:** `src/core/aci-normalizer.ts`, `src/extensions/incident-tools.ext.ts`, `src/extensions/aci-hygiene.ext.ts`, `src/extensions/registry.ts`
+- **Lab & starter file:** `modules/01-safe-harness/LAB.md`, `modules/01-safe-harness/harness-guardrails.ts`
+- **Reference files:** `src/extensions/incident-tools.ext.ts`, `src/extensions/aci-hygiene.ext.ts`, `src/extensions/registry.ts`
 
 ### What you will learn
 Prompts are a weak place to enforce safety rules. In this module you move safety boundaries into harness code and measure how reliable the agent is across repeated runs before changing anything.
@@ -105,7 +106,8 @@ Always track two numbers across 3 trials:
 - **Skills you learn:** Hibernation-safe stateful execution, exact lexical search (BM25/FTS5) over noisy logs, prefix-preserving compaction, and OTLP trace collection and SQL querying.
 - **Tools used in this stage:** Cloudflare Durable Objects, SQLite FTS5, Cloudflare `otlp` binding (`wrangler.jsonc`, `cf sql`)
 - **Other tools in this space:** Temporal, Restate, PostgreSQL `tsvector` / Elasticsearch, Honeycomb, Jaeger, Grafana Tempo
-- **Files for this stage:** `wrangler.jsonc`, `src/harness/incident-agent-do.ts`, `src/core/fts-index.ts`, `src/core/compaction.ts`, `src/telemetry/cloudflare-queries.ts`
+- **Lab & starter file:** `modules/02-state-search-tracing/LAB.md`, `modules/02-state-search-tracing/lexical-retrieval.ts`
+- **Reference files:** `wrangler.jsonc`, `src/harness/incident-agent-do.ts`, `src/core/fts-index.ts`, `src/core/compaction.ts`, `src/telemetry/cloudflare-queries.ts`
 
 ### What you will learn
 In Module 1 you made the harness safe. Now you make it fast, accurate on noisy logs, and observable at the edge.
@@ -165,7 +167,8 @@ Dumping 25 KB raw logs into context causes silent retry loops and slices error l
 - **Skills you learn:** Distinguishing client vs. server model spans, propagating W3C `traceparent` across HTTP and JSON-RPC tool servers, and deduplicating token and cache counts accurately.
 - **Tools used in this stage:** Claude Traces (Anthropic SDK + API OTel), MCP (`SEP-414` `_meta.traceparent`)
 - **Other tools in this space:** OpenInference / OpenLLMetry, Arize Phoenix, Helicone, Datadog LLM Observability
-- **Files for this stage:** `src/claude-client/traced-runner.ts`, `src/mcp/runbook-server.ts`, `src/core/token-accounting.ts`
+- **Lab & starter file:** `modules/03-tracing-token-math/LAB.md`, `modules/03-tracing-token-math/token-dedup.ts`
+- **Reference files:** `src/claude-client/traced-runner.ts`, `src/mcp/runbook-server.ts`
 
 ### What you will learn
 In Module 2 you traced the Worker side. Now you extend that trace across the model API into a downstream tool server, and you learn why naive dashboards often overcount tokens by 2× to 4×.
@@ -217,7 +220,8 @@ Summing `gen_ai.usage.input_tokens` across every span in a trace overcounts badl
 - **Skills you learn:** Converting live trace failures into fast deterministic fixtures, gating pull requests with evals, and keeping OTLP ingestion backend-agnostic.
 - **Tools used in this stage:** Braintrust (or self-hosted Langfuse), GitHub Actions
 - **Other tools in this space:** LangSmith, Weights & Biases Weave, Confident AI, GitLab CI, Buildkite
-- **Files for this stage:** `evals/fixtures/*.json`, `evals/replay-fixture.ts`, `evals/braintrust.eval.ts`, `evals/langfuse-adapter.ts`, `.github/workflows/eval-gate.yml`
+- **Lab & starter file:** `modules/04-traces-to-ci/LAB.md`, `modules/04-traces-to-ci/eval-metrics.ts`
+- **Reference files:** `evals/fixtures/*.json`, `evals/replay-fixture.ts`, `evals/braintrust.eval.ts`, `evals/langfuse-adapter.ts`, `.github/workflows/eval-gate.yml`
 
 ### What you will learn
 In Modules 1–3 you built a safe harness, sped up search, and connected traces end to end. Now you close the loop: every production failure trace becomes a deterministic test that runs on every pull request.
@@ -269,7 +273,8 @@ Because your harness emits standard OTLP, you can send spans to **Braintrust** (
 
 - **Skills you learn:** Running a full verification gate, writing metric-backed engineering postmortems, and defending system design trade-offs with evidence.
 - **Tools used in this stage:** `npm run broadcast`, `docs/RUBRIC.md`
-- **Files for this stage:** `showcase/CASE-STUDY.md`, `showcase/X-THREAD.md`, `showcase/LINKEDIN-POST.md`, `showcase/INTERVIEW-TALK-TRACK.md`, `docs/RUBRIC.md`
+- **Lab brief:** `modules/05-capstone/LAB.md`
+- **Generated output:** `showcase/` (examples in `docs/example-showcase/`)
 
 ### What you will learn
 In Modules 1–4 you built, traced, and tested the harness. In the Capstone you run the full repository verification gate, reflect on what broke and what moved your numbers, and generate public write-ups grounded in your actual benchmark results.

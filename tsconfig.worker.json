@@ -13,6 +13,8 @@
     "verbatimModuleSyntax": true
   },
   "include": [
+    "modules/01-safe-harness/**/*.ts",
+    "modules/02-state-search-tracing/**/*.ts",
     "src/index.ts",
     "src/harness/**/*.ts",
     "src/core/aci-normalizer.ts",

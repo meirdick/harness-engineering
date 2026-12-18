@@ -6,6 +6,14 @@ The course moves one stage at a time. You do not need paid API keys to run the c
 
 ---
 
+## How This Repo Is Organized
+
+- **`main` branch (default):** The hands-on starter workspace. Each module lives in its own folder under `modules/` (`LAB.md` + starter TypeScript file with `TODO` stubs) so you see checks fail first, write the fix, and verify it passes.
+- **`solution` branch:** The completed reference implementation. Compare your work anytime with `git diff solution -- modules/01-safe-harness/`, or let your coding agent check `solution` to give progressive hints without spoiling the answer.
+- **`showcase/`:** Empty until you run `npm run broadcast` in the Capstone (reference examples live in `docs/example-showcase/`).
+
+---
+
 ## Start Here (Stage 0: 5 minutes)
 
 You need **Node 22+** and a terminal.
@@ -19,7 +27,7 @@ npm run doctor    # checks Node 22 SQLite FTS5, packages, and Wrangler config
 From there, pick how you want to work through the material:
 
 - **Local web guide (recommended):** Run `npm run ui` and open `http://localhost:4310`. It opens to your current stage, hides later tools until you reach them, and tracks your progress.
-- **Coding-agent coach:** Open this repo in Claude Code, Codex, or Antigravity and say *"Start the course"*. The coach skill in `.claude/skills/agent-course-coach/SKILL.md` walks you through one stage at a time.
+- **Coding-agent coach:** Open this repo in Claude Code, Codex, Antigravity, or Cursor and say *"Start the course"*. Canonical skills live in `.agents/skills/` (symlinked to `.claude/skills/`, with `CLAUDE.md` pointing to `AGENTS.md`).
 - **Plain markdown:** Open [COURSE.md](COURSE.md) and start with **Stage 0**.
 
 ---
@@ -109,11 +117,12 @@ Run `npm run eval:bench` to reproduce these numbers locally (saved to `evals/rep
 ```bash
 npm run init        # One-time setup (.course/profile.json)
 npm run doctor      # Check Node 22 SQLite FTS5, packages, and Wrangler config
+npm run progress    # Show saved progress across all 6 stages
 npm run ui          # Open the stage-by-stage guide on http://localhost:4310
 npm run check -- 1  # Verify Module 1 (or 2, 3, 4, or omit for all)
 npm run stuck -- 1  # Show 3-level hints for Module 1
 npm run eval:bench  # Run the 60-trial A/B benchmark
 npm run eval:replay # Replay the 3 captured failure traces (< 2s)
-npm run broadcast   # Generate showcase/ case study and interview notes
+npm run broadcast   # Generate your showcase/ case study and interview notes
 npm run feedback    # Open a pre-filled GitHub issue for bugs or feedback
 ```

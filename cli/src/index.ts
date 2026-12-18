@@ -5,6 +5,7 @@ import { runCheck } from "./commands/check.js";
 import { runDoctor } from "./commands/doctor.js";
 import { runFeedback } from "./commands/feedback.js";
 import { runInit } from "./commands/init.js";
+import { runProgress } from "./commands/progress.js";
 import { runStuck } from "./commands/stuck.js";
 import { toFailedLine } from "./errors.js";
 import type { ObservabilityTrack } from "./state.js";
@@ -29,6 +30,7 @@ function printHelp(): void {
 Commands:
   init       Detect toolchain, collect opt-ins (.course/profile.json), scaffold .dev.vars
   doctor     Read-only environment, SQLite FTS5, package & OTLP binding checks
+  progress   Show saved progress across Stage 0, Modules 1-4, and Capstone (alias: status)
   check      Verify Module 1-4 workproducts ([1|2|3|4|all])
   stuck      Progressive Level 1/2/3 diagnostics ([topic|module] [--reveal])
   broadcast  Generate Build-in-Public Case Study, X Thread, LinkedIn & Interview Talk Track
@@ -88,6 +90,11 @@ export async function runCli(rawArgs: string[], cwd = process.cwd()): Promise<nu
     if (cmd === "doctor") {
       const report = await runDoctor(ui, cwd);
       return report.ok ? 0 : 1;
+    }
+
+    if (cmd === "progress" || cmd === "status") {
+      runProgress(ui, cwd);
+      return 0;
     }
 
     if (cmd === "check") {
