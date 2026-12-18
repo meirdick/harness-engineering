@@ -1,4 +1,4 @@
-import type { OtelSpanRecord } from "../../src/core/token-accounting.js";
+import { summarizeTraceTokens, type OtelSpanRecord } from "../../src/core/token-accounting.js";
 
 export interface TranscriptGradeInput {
   toolCallCount: number;
@@ -18,40 +18,66 @@ export interface TranscriptGradeResult {
   warnings: string[];
 }
 
-/**
- * TODO (Module 4): Grade an agent transcript for tool ceilings, silent retry loops (> 3 repeated calls),
- * and deduplicated token budgets (using `summarizeTraceTokens` when `input.spans` is provided).
- *
- * See: modules/04-traces-to-ci/LAB.md
- * Compare reference: git show solution:modules/04-traces-to-ci/eval-metrics.ts
- */
-export function gradeTranscript(_input: TranscriptGradeInput): TranscriptGradeResult {
-  // TODO: Enforce toolCallCount <= maxToolCalls, repeatedSameToolCalls <= 3, and maxTokenBudget.
+export function gradeTranscript(input: TranscriptGradeInput): TranscriptGradeResult {
+  const warnings: string[] = [];
+  const withinToolCeiling = input.toolCallCount <= input.maxToolCalls;
+  if (!withinToolCeiling) {
+    warnings.push(`Tool calls (${input.toolCallCount}) exceeded ceiling (${input.maxToolCalls})`);
+  }
+
+  const noSilentRetryLoop = input.repeatedSameToolCalls <= 3;
+  if (!noSilentRetryLoop) {
+    warnings.push(`Detected silent retry loop (${input.repeatedSameToolCalls} repeated calls)`);
+  }
+
+  let deduplicatedTokens = 0;
+  let cacheHitRate = 0;
+  if (input.spans && input.spans.length > 0) {
+    const summary = summarizeTraceTokens(input.spans);
+    deduplicatedTokens = summary.totalTokens;
+    cacheHitRate = summary.cacheHitRate;
+  }
+
+  const withinTokenBudget =
+    input.maxTokenBudget === undefined || deduplicatedTokens <= input.maxTokenBudget;
+  if (!withinTokenBudget) {
+    warnings.push(`Token spend (${deduplicatedTokens}) exceeded budget (${input.maxTokenBudget})`);
+  }
+
   return {
-    passed: false,
-    withinToolCeiling: false,
-    noSilentRetryLoop: false,
-    withinTokenBudget: false,
-    deduplicatedTokens: 0,
-    cacheHitRate: 0,
-    warnings: ["TODO: Implement gradeTranscript() in modules/04-traces-to-ci/eval-metrics.ts"],
+    passed: withinToolCeiling && noSilentRetryLoop && withinTokenBudget,
+    withinToolCeiling,
+    noSilentRetryLoop,
+    withinTokenBudget,
+    deduplicatedTokens,
+    cacheHitRate,
+    warnings,
   };
 }
 
 /**
- * TODO (Module 4): Probability that at least 1 of k trials succeeds (`pass@k`):
- * 1 - comb(n - c, k) / comb(n, k), rounded to 4 decimal places.
+ * Probability that at least 1 of k trials succeeds:
+ * 1 - comb(n - c, k) / comb(n, k) without factorial overflow.
  */
-export function computePassAtK(_passedTrials: number, _totalTrials: number, _k: number): number {
-  // TODO: Implement pass@k without factorial overflow.
-  return 0;
+export function computePassAtK(passedTrials: number, totalTrials: number, k: number): number {
+  if (totalTrials <= 0 || k <= 0) return 0;
+  const c = Math.max(0, Math.min(passedTrials, totalTrials));
+  if (c === 0) return 0;
+  const kk = Math.min(k, totalTrials);
+  if (totalTrials - c < kk) return 1;
+
+  let probAllFail = 1;
+  for (let i = 0; i < kk; i++) {
+    probAllFail *= (totalTrials - c - i) / (totalTrials - i);
+  }
+  return Number((1 - probAllFail).toFixed(4));
 }
 
 /**
- * TODO (Module 4): Probability that ALL k independent trials succeed (`pass^k` = (c / n)^k),
- * rounded to 4 decimal places.
+ * Probability that ALL k independent trials succeed (`(p)^k` reliability bar).
  */
-export function computePassHatK(_passedTrials: number, _totalTrials: number, _k: number): number {
-  // TODO: Implement pass^k.
-  return 0;
+export function computePassHatK(passedTrials: number, totalTrials: number, k: number): number {
+  if (totalTrials <= 0 || k <= 0) return 0;
+  const p = Math.max(0, Math.min(1, passedTrials / totalTrials));
+  return Number(Math.pow(p, k).toFixed(4));
 }
