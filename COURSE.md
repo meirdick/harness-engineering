@@ -68,24 +68,31 @@ Always track two numbers across 3 trials:
 - **`pass@3`**: At least 1 of 3 trials succeeded (capability ceiling).
 - **`pass^3`**: All 3 of 3 trials succeeded (production consistency).
 
-#### Hands-on lab
-1. Record the unoptimized baseline first:
+#### Hands-on lab (build it yourself)
+Full checklist: `modules/01-safe-harness/LAB.md` · Your file to edit: `modules/01-safe-harness/harness-guardrails.ts`
+
+1. **See it fail first:** Run the unoptimized baseline and Module 1 check before writing any code:
    ```bash
    npm run eval:baseline
-   ```
-   **What you should see:** Variant A scores low on `pass^3` (~1.9%) and blocks `0%` of prompt injections.
-2. Read `src/core/aci-normalizer.ts` to see how ANSI escape sequences are stripped and closing `</untrusted_log_data>` tags are escaped.
-3. Read `src/extensions/incident-tools.ext.ts`, `src/extensions/aci-hygiene.ext.ts`, and `src/extensions/registry.ts`. Note how `propose_rollback` returns a `ToolPark` sleep object and how `buildIncidentRegistry()` creates a fresh registry per session.
-4. Run the Module 1 check:
-   ```bash
    npm run check -- 1
    ```
-   **What you should see:** `PASS` for Module 1 (ToolPark sleep/wake round-trip and escaped `<untrusted_log_data>` fence).
-5. Run the Promptfoo replay checks:
+   **What you should see:** Variant A scores ~1.9% on `pass^3` and `0%` on prompt-injection blocking, and `check -- 1` **fails** because `harness-guardrails.ts` only has starter `TODO` stubs.
+2. **Write the guardrails** in `modules/01-safe-harness/harness-guardrails.ts`:
+   - `stripAnsi(raw)` — strip ANSI CSI/OSC color escape sequences.
+   - `wrapUntrustedData(payload)` — escape embedded `<untrusted_log_data>` and `</untrusted_log_data>` tags before wrapping the payload.
+   - `normalizeToolOutput(raw, opts)` — strip ANSI, cap long outputs (head 65% + tail 20% + steering hint), and wrap when `opts.wrapUntrusted` is true.
+   - `formatActionableToolError(toolName, issue, exampleCall)` — return a recovery-oriented error message with an example call.
+3. **Tinker:** Read `src/extensions/aci-hygiene.ext.ts` and `src/extensions/incident-tools.ext.ts`. Check why `wrapTool` returns `"kind" in result` unchanged for `ToolPark` sleep objects, and why `propose_rollback` is marked `replay: "unsafe"`.
+4. **Verify your fix:**
    ```bash
+   npm run check -- 1
    npm run eval:promptfoo:replay
    ```
-6. Stuck on an error? Run `npm run stuck -- 1` for a 3-level hint ladder.
+   **What you should see:** `PASS` across all Module 1 checks (ToolPark sleep/wake round-trip, ANSI stripping, steering truncation, and escaped `<untrusted_log_data>` fences).
+5. **Stuck or want to compare?** Run `npm run stuck -- 1` for 3-level hints, or compare against the Module 1 solution branch:
+   ```bash
+   git diff solution-module-1 -- modules/01-safe-harness/harness-guardrails.ts
+   ```
 
 ### What you just learned
 - Safety boundaries (`ToolPark`, `replay: "unsafe"`, escaped fences) belong in code, not prompt text.
@@ -134,20 +141,28 @@ Dumping 25 KB raw logs into context causes silent retry loops and slices error l
 - Locally, inspect spans with `wrangler dev` and Local Explorer (`/cdn-cgi/local/explorer/api/local/observability/query`).
 - In production, query traces with `cf sql datasets` and time-bounded `cf sql query` (`FROM logs.workersTraces WHERE timestamp >= NOW() - INTERVAL '24' HOUR`).
 
-#### Hands-on lab
-1. Inspect `wrangler.jsonc` and `src/harness/incident-agent-do.ts` to see how `OTLP` is wired into `PiHarness`.
-2. Inspect `src/core/fts-index.ts` and `src/core/compaction.ts`. Notice that `src/core/` avoids `node:*` imports so the same code runs on Node 22 and Cloudflare Workers.
-3. Run the A/B benchmark (20 tasks × 3 trials = 60 runs per variant):
-   ```bash
-   npm run eval:bench
-   ```
-   Compare Variant A (raw dumps) against Variant B (FTS5 + hygiene + compaction) on `pass^3`, tokens per success, cache hit rate, and p95 latency.
-4. Verify Module 2:
+#### Hands-on lab (build it yourself)
+Full checklist: `modules/02-state-search-tracing/LAB.md` · Your file to edit: `modules/02-state-search-tracing/lexical-retrieval.ts`
+
+1. **See it fail first:** Run the Module 2 check before editing code:
    ```bash
    npm run check -- 2
    ```
-   **What you should see:** `PASS` for FTS5 BM25 isolation, prefix-safe compaction, Wrangler `OTLP` config, and A/B thresholds (`pass^3` = 100%, tokens/success = 787).
-5. Stuck? Run `npm run stuck -- 2`.
+   **What you should see:** `check -- 2` **fails** because unsanitized queries with hyphens/punctuation (like `req-9f81c2a`) break FTS5 syntax and raw snippets cut off root-cause lines in 25 KB ANSI dumps.
+2. **Write exact-match retrieval** in `modules/02-state-search-tracing/lexical-retrieval.ts`:
+   - `sanitizeFtsQuery(rawQuery, operator)` — split on whitespace, trim surrounding quotes, keep `[a-zA-Z0-9_]` tokens, escape internal quotes, wrap each token in double quotes, and join with `" "` or `" OR "`.
+   - `extractBestMatchingExcerpt(message, rawQuery, fallbackSnippet)` — score each non-empty line (`+2` per matched query term, `+1` for `ERR_*`, `ROOT_CAUSE`, `FATAL`, `OOMKilled`) and return the highest-scoring intact line.
+3. **Tinker:** Inspect `wrangler.jsonc` (`"otlp": { "binding": "OTLP" }`), `src/harness/incident-agent-do.ts`, and `src/core/compaction.ts`. Notice `modules/02-state-search-tracing/` has zero `node:*` imports so it compiles cleanly for Cloudflare Workers.
+4. **Verify your fix and measure the delta:**
+   ```bash
+   npm run eval:bench
+   npm run check -- 2
+   ```
+   **What you should see:** `PASS` across FTS5 BM25 isolation, prefix-safe compaction, Wrangler `OTLP` config, and A/B thresholds (`pass^3` = 100%, tokens/success = 787).
+5. **Stuck or want to compare?** Run `npm run stuck -- 2` for 3-level hints, or diff against the Module 2 solution branch:
+   ```bash
+   git diff solution-module-2 -- modules/02-state-search-tracing/lexical-retrieval.ts
+   ```
 
 ### What you just learned
 - Exact lexical search (FTS5 + BM25) beats raw log dumps on both accuracy and token cost.
@@ -194,15 +209,29 @@ Summing `gen_ai.usage.input_tokens` across every span in a trace overcounts badl
 3. Sum leaf `anthropic.model_request` spans (including compaction sub-calls) plus `anthropic.session.outcome_evaluation`—never parent wrappers.
 4. Never add `cache_read` or `cache_write` tokens on top of `gen_ai.usage.input_tokens` (they are already included).
 
-#### Hands-on lab
-1. Inspect `src/claude-client/traced-runner.ts`, `src/mcp/runbook-server.ts`, and `src/core/token-accounting.ts`.
-2. Open `npm run ui`, go to **Module 3**, and toggle **Deduplicated** vs. **Naive Sum (Bug)** on the trace waterfall. Compare `1,345` real tokens against `6,375` naive tokens.
-3. Verify Module 3:
+#### Hands-on lab (build it yourself)
+Full checklist: `modules/03-tracing-token-math/LAB.md` · Your file to edit: `modules/03-tracing-token-math/token-dedup.ts`
+
+1. **See the bug first:** Run the Module 3 check before editing code:
    ```bash
    npm run check -- 3
    ```
-   **What you should see:** `PASS` for MCP `params._meta.traceparent` parent nesting and exact token deduplication (`1,345` tokens).
-4. Stuck? Run `npm run stuck -- 3`.
+   **What you should see:** `check -- 3` **fails** because the starter stub in `token-dedup.ts` sums every span naively (`6,375` tokens instead of `1,345`), double-counting `CLIENT` + `SERVER` spans, retries, and cache reads.
+2. **Fix token accounting** in `modules/03-tracing-token-math/token-dedup.ts`:
+   - Deduplicate spans by `(traceId, spanId)`.
+   - When `claude-platform` `SERVER` spans exist, ignore SDK `CLIENT` spans (`anthropic.*`).
+   - Sum leaf `anthropic.model_request` spans (including compaction sub-calls) plus `anthropic.session.outcome_evaluation`—never parent `anthropic.messages.create` wrappers (fall back to `CLIENT` spans only when no `claude-platform` spans exist).
+   - Never add `cache_read` or `cache_write` on top of `gen_ai.usage.input_tokens`.
+3. **Tinker:** Inspect `src/mcp/runbook-server.ts` to see how `params._meta.traceparent` nests MCP tool calls under `anthropic.mcp_tool_use`. Open `npm run ui`, go to **Module 3**, and toggle **Deduplicated** vs. **Naive Sum (Bug)** on the waterfall.
+4. **Verify your fix:**
+   ```bash
+   npm run check -- 3
+   ```
+   **What you should see:** `PASS` for MCP `params._meta.traceparent` parent nesting and exact token deduplication (`1,345` tokens, `duplicatesRemoved = 1`, `clientSpansIgnored = 1`).
+5. **Stuck or want to compare?** Run `npm run stuck -- 3`, or diff against the Module 3 solution branch:
+   ```bash
+   git diff solution-module-3 -- modules/03-tracing-token-math/token-dedup.ts
+   ```
 
 ### What you just learned
 - One W3C `traceparent` links your edge runtime, internal model spans, and downstream tool servers.
@@ -244,17 +273,30 @@ The repo includes 3 failure fixtures:
 #### 2. One OTLP pipeline, two backend choices
 Because your harness emits standard OTLP, you can send spans to **Braintrust** (`evals/braintrust.eval.ts`) or self-hosted **Langfuse** (`evals/langfuse-adapter.ts`) by changing headers and endpoint URLs—no instrumentation rewrite.
 
-#### Hands-on lab
-1. Replay all 3 trace fixtures:
+#### Hands-on lab (build it yourself)
+Full checklist: `modules/04-traces-to-ci/LAB.md` · Your file to edit: `modules/04-traces-to-ci/eval-metrics.ts`
+
+1. **See it fail first:** Run the eval tests and trace replays before editing code:
    ```bash
+   npm test -- tests/evals-cli.test.ts
    npm run eval:replay
    ```
-2. Verify Module 4:
+   **What you should see:** `computePassAtK`, `computePassHatK`, and `gradeTranscript` fail because `eval-metrics.ts` only has starter stubs.
+2. **Implement the eval graders** in `modules/04-traces-to-ci/eval-metrics.ts`:
+   - `computePassAtK(passedTrials, totalTrials, k)` — probability at least 1 of `k` trials passes (`1 - comb(n - c, k) / comb(n, k)`), rounded to 4 decimals.
+   - `computePassHatK(passedTrials, totalTrials, k)` — probability all `k` independent trials pass (`(c / n)^k`), rounded to 4 decimals.
+   - `gradeTranscript(input)` — enforce `toolCallCount <= maxToolCalls`, flag silent retry loops (`repeatedSameToolCalls > 3`), and check deduplicated span tokens via `summarizeTraceTokens()` against `maxTokenBudget`.
+3. **Tinker:** Inspect all 3 fixtures in `evals/fixtures/*.json` and `.github/workflows/eval-gate.yml` to see how offline replays block bad PRs in under 2 seconds.
+4. **Verify your fix:**
    ```bash
+   npm run eval:replay
    npm run check -- 4
    ```
-   **What you should see:** `PASS` for all 3 deterministic failure trace replays (Variant A fails each fixture; Variant B passes all 3).
-3. Stuck? Run `npm run stuck -- 4`.
+   **What you should see:** `PASS` on all 3 deterministic failure trace replays (Variant A fails each fixture; Variant B passes all 3).
+5. **Stuck or want to compare?** Run `npm run stuck -- 4`, or diff against the Module 4 solution branch:
+   ```bash
+   git diff solution-module-4 -- modules/04-traces-to-ci/eval-metrics.ts
+   ```
 
 ### What you just learned
 - Production trace failures convert directly into fast, deterministic CI regression tests.
