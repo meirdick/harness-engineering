@@ -9,3 +9,7 @@
   2. `npm test`
   3. `npm run eval:replay`
   4. `npm run check`
+
+## Learner Coaching
+- When a learner is working through the course, load `.claude/skills/agent-course-coach/SKILL.md` (coach + evaluator) and grade against `docs/RUBRIC.md`. After all modules pass, use `.claude/skills/build-in-public-journey/SKILL.md`.
+- Coach with hints (`node bin/agent-course.mjs stuck <topic>`), verify with `node bin/agent-course.mjs check <1-4>`; never state results you did not observe.
