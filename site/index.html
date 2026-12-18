@@ -177,8 +177,26 @@
           <p class="section-kicker">01 // Why This Course Exists</p>
           <h2>Prompts do not enforce production invariants. Engineering does.</h2>
           <p class="section-sub">
-            Most agent demos work once on a clean prompt and fail silently on 25 KB ANSI logs, hostile inputs, or repeated retries. You spend four focused modules replacing prompt hope with verifiable code.
+            This course breaks every AI agent into three parts — <strong>The Model</strong>, <strong>The Harness</strong>, and <strong>State &amp; Environment</strong>. You rarely retrain the model to fix production bugs; you spend four focused modules engineering the harness and the state entering context.
           </p>
+        </div>
+
+        <div class="triad-strip" aria-label="Three-part agent architecture">
+          <div class="triad-card">
+            <span class="triad-num">01 · The Model</span>
+            <h3>Stateless brain</h3>
+            <p>Reasons over the current context window and emits text or tool requests. No memory between turns and no side effects.</p>
+          </div>
+          <div class="triad-card triad-card-accent">
+            <span class="triad-num">02 · The Harness</span>
+            <h3>Deterministic loop &amp; safety</h3>
+            <p>Runs each turn, validates schemas, parks unsafe writes (<code>ToolPark</code>), triggers compaction, and emits OTel spans.</p>
+          </div>
+          <div class="triad-card">
+            <span class="triad-num">03 · State &amp; Environment</span>
+            <h3>Memory, tools &amp; context</h3>
+            <p>Durable Object SQLite transcripts, FTS5 log indexes, prompt sections, files, external APIs, and MCP servers.</p>
+          </div>
         </div>
 
         <div class="benefits-grid">

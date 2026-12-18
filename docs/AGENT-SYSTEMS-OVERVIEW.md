@@ -4,55 +4,84 @@ Read this guide before Module 1 for a bird's-eye view, or keep it open as a refe
 
 ---
 
-## 1. What an Agent Harness Is
+## 1. The Three Parts of an AI Agent
 
-A raw LLM call is stateless: you send a list of messages, and the model returns text or a structured tool request. The model cannot read a file, query a database, pause for human approval, or remember what happened five minutes ago.
+This course treats every production AI agent as **three distinct parts** (following Anthropic's architecture framing):
 
-An **agent harness** is the runtime around the model that turns single model calls into a governed, multi-step system. Treat a harness as a **state machine managing working memory**, not an ever-expanding chat transcript.
+```text
+  ┌───────────────────────────┐
+  │   1. THE MODEL            │  Stateless brain: takes context window in,
+  │   (Claude, GPT, DeepSeek) │  returns text or tool-call requests out.
+  └─────────────▲─────────────┘  No memory between calls; no side effects.
+                │ prompt / completion
+                ▼
+  ┌───────────────────────────┐
+  │   2. THE HARNESS          │  Deterministic agent loop & orchestrator:
+  │   (Pi, LangGraph, SDK)    │  assembles each turn, validates tool schemas,
+  └─────────────▲─────────────┘  enforces ToolPark / maxTurns, compacts, traces.
+                │ reads / writes / signals
+                ▼
+  ┌───────────────────────────┐
+  │   3. STATE & ENVIRONMENT  │  Everything outside the model's weights:
+  │   (SQLite, files, tools,  │  transcripts, FTS5 indexes, prompt sections,
+  │    APIs, MCP servers)     │  compacted memory, logs, and external systems.
+  └───────────────────────────┘
+```
 
-A production harness owns six jobs:
-1. **Working memory:** Assemble the system prompt, recent turns, and compacted summaries without overflowing the context window or breaking prompt caching.
-2. **Turn loop:** Call the model, inspect its stop reason, run requested tools, feed results back, and stop at `maxTurns` or a final answer.
-3. **Tool boundaries:** Separate read-only tools from state-changing actions, validate arguments against strict schemas, and sanitize untrusted outputs before they re-enter the prompt.
-4. **Durability & pause/resume:** Save every turn and tool checkpoint to disk (SQLite, Postgres, or Durable Object storage) so crashes do not lose work and human approvals do not burn compute while waiting.
-5. **Observability:** Emit structured OpenTelemetry spans across every model call, tool call, compaction pass, and remote tool server.
-6. **Evaluability:** Expose clean inputs, outputs, and traces so offline tests and CI pipelines can grade behavior deterministically.
+### Why separating these three parts matters
+You rarely retrain **The Model** when an agent fails in production. Reliability comes from engineering **The Harness** (the turn loop, tool boundaries, approvals, compaction, tracing) and shaping **The State & Environment** that enters the model's context window.
+
+Different frameworks use different names for the exact same three parts:
+
+| Course Term (Anthropic Framing) | Pi + Cloudflare Stack | LangGraph Stack | What It Owns |
+| :--- | :--- | :--- | :--- |
+| **1. The Model** | `models` / Claude API / Workers AI | ChatModel / LLM | Reasoning over the current context window |
+| **2. The Harness** | `PiHarness` / `Harness` loop + `wrapTool` + `ToolPark` | Graph runner + nodes + `interrupt()` | Turn execution, validation, safety gates, compaction, OTel spans |
+| **3. State & Environment** | DO SQLite (`pi_*` + FTS5), prompt sections, files, MCP servers | State schema + SQLite/Postgres checkpointer + external tools | Durable memory, retrieved facts, and external side effects |
+
+A production **Harness** owns six jobs between the Model and State & Environment:
+1. **Working memory:** Assemble static system prompts, compacted summaries, and recent turns from State without overflowing context or breaking prompt caching.
+2. **Turn loop:** Call the Model, inspect its stop reason, run requested tools against the Environment, feed sanitized results back, and halt at `maxTurns` or a final answer.
+3. **Tool boundaries:** Separate read-only tools from state-changing actions, validate arguments against strict schemas, and sanitize untrusted Environment data before it reaches the Model.
+4. **Durability & pause/resume:** Persist every turn and tool checkpoint to State (SQLite, Postgres, or Durable Object storage) so crashes do not lose work and human approvals do not burn compute while waiting.
+5. **Observability:** Emit structured OpenTelemetry spans across both seams (**Harness → Model** and **Harness / Model → Environment/MCP**).
+6. **Evaluability:** Because the Model is stateless, freezing State & Environment in a JSON fixture lets CI test Harness logic deterministically in under 2 seconds.
 
 ---
 
 ## 2. Anatomy of One Agent Turn
 
-Every modern coding or ops agent (Pi, Claude Code, LangGraph, OpenAI Agents SDK) executes a loop built from the same turn cycle:
+Every modern coding or ops agent (Pi, Claude Code, LangGraph, OpenAI Agents SDK) executes a loop built from the same turn cycle, handshaking across all three parts:
 
 ```text
   User prompt / event
           │
           ▼
   ┌──────────────────────────────────────────────────────────┐
-  │ 1. Assemble working memory                               │
+  │ 1. [HARNESS ◄─ STATE] Assemble working memory            │
   │    [Static System Prefix (cached)] + [Compacted Summary] │
   │    + [Recent Turns] + [New Input]                        │
   │    (If tokens > trigger threshold -> run compaction)     │
   └──────────────────────────┬───────────────────────────────┘
                              ▼
   ┌──────────────────────────────────────────────────────────┐
-  │ 2. Model call (chat / anthropic.model_request span)      │
-  │    Returns either:                                       │
+  │ 2. [HARNESS ──► MODEL] Model call (chat / model_request) │
+  │    Stateless brain returns either:                       │
   │      a) Final text response  ──► Commit state & exit     │
   │      b) Tool call request(s) ──► Proceed to step 3       │
   └──────────────────────────┬───────────────────────────────┘
                              ▼
   ┌──────────────────────────────────────────────────────────┐
-  │ 3. Tool boundary & execution (execute_tool span)         │
+  │ 3. [HARNESS ──► ENVIRONMENT] Tool boundary & execution   │
   │    • Validate JSON args against strict schema            │
   │    • Check safety policy:                                │
   │        - Read-only (replay: "safe") -> run now           │
   │        - Mutation (replay: "unsafe") -> park for signal  │
-  │    • Run tool (local SQLite, HTTP API, or MCP server)    │
+  │    • Execute tool (local SQLite, HTTP API, or MCP)       │
   └──────────────────────────┬───────────────────────────────┘
                              ▼
   ┌──────────────────────────────────────────────────────────┐
-  │ 4. ACI hygiene wrapper (wrapTool)                        │
+  │ 4. [HARNESS] ACI hygiene wrapper (wrapTool)              │
   │    • Pass ToolPark sleep signals through unchanged       │
   │    • Strip ANSI color bytes                              │
   │    • Truncate giant outputs (head + tail + hint)         │
@@ -60,7 +89,7 @@ Every modern coding or ops agent (Pi, Claude Code, LangGraph, OpenAI Agents SDK)
   └──────────────────────────┬───────────────────────────────┘
                              ▼
   ┌──────────────────────────────────────────────────────────┐
-  │ 5. Persist checkpoint & loop                             │
+  │ 5. [HARNESS ──► STATE] Persist checkpoint & loop         │
   │    • Append turn + tool result to SQLite / DO storage    │
   │    • If turns < maxTurns -> back to step 1               │
   └──────────────────────────────────────────────────────────┘
@@ -120,12 +149,12 @@ In incident triage and codebases, **exact lexical search** is usually the highes
 
 ## 5. Observability: Why HTTP Logs Fail and How OTel Works
 
-In a standard web API, a `200 OK` HTTP log means the request worked. In an AI agent, an HTTP `200 OK` can hide all **four silent production failures**:
+In a standard web API, a `200 OK` HTTP log means the request worked. In an AI agent, an HTTP `200 OK` can hide all **four silent production failures**—each caused by a breakdown between two of the three parts:
 
-1. **Silent tool loops:** Fast individual tool calls succeed with `200 OK`, yet the agent calls the same search tool 5–10 times in a row because truncated output never gave it the answer.
-2. **Empty retrieval hallucination:** Search returns `0` hits, yet the model invents a plausible-sounding error code or fix instead of abstaining.
-3. **Context creep:** Compaction never fires, so input tokens triple per turn until latency spikes or the context window overflows.
-4. **Latency misattribution:** A run takes 4 seconds and engineers blame the model, when 3.2 seconds was actually a slow downstream database or MCP server call (model TTFT vs. tool I/O).
+1. **Silent tool loops (Harness ↔ Environment):** Fast individual tool calls succeed with `200 OK`, yet the Harness repeats the same search tool 5–10 times because noisy Environment output never gave the Model the answer.
+2. **Empty retrieval hallucination (Environment → Model):** Search returns `0` hits from State, yet the Model invents a plausible-sounding error code because the Harness did not enforce abstention.
+3. **Context creep (State → Model):** Compaction never fires in the Harness, so uncompacted State triples input tokens per turn until latency spikes or the context window overflows.
+4. **Latency misattribution (Model vs. Environment):** A run takes 4 seconds and engineers blame Model inference (TTFT), when 3.2 seconds was actually slow Environment I/O (a database or MCP server call).
 
 ### OpenTelemetry (OTel) GenAI basics
 OpenTelemetry solves this by recording a **trace** — a tree of timed **spans** sharing one `trace_id`:
@@ -163,6 +192,8 @@ A single `traceparent` string (`00-<32-hex-trace-id>-<16-hex-span-id>-01`) links
 - **Deterministic graders vs. LLM-as-a-judge:** Use fast, deterministic code checks whenever the answer has verifiable facts, schemas, or safety invariants. Reserve LLM-as-a-judge graders for open-ended prose quality, and calibrate them against human-labeled examples.
 
 ### The Traces-to-Evals Flywheel in CI
+Because the **Model** is stateless, freezing **State & Environment** (input prompt + mock tool payloads) lets you test **Harness** behavior deterministically offline:
+
 1. **Production fails** (a user hits a silent retry loop, hallucination, or injection).
 2. **Query traces** (`cf sql`, Local Explorer, Langfuse, Braintrust) to isolate the exact `trace_id` and offending span.
 3. **Export a sanitized fixture** (input prompt + mock tool payloads + expected invariants) into `evals/fixtures/`.

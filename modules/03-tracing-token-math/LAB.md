@@ -7,6 +7,7 @@
 ---
 
 ## 0. How This Piece Fits In (High-Level & Low-Level)
+- **3-part model layer (`Harness → Model` & `Harness / Model → External Environment` seams):** Module 3 stitches traces across every boundary between the three parts and fixes 2×–4× token double-counting on the Model seam.
 - **End-to-end trace flow:** One W3C `traceparent` (`00-<traceId>-<spanId>-01`) connects `cloudflare-worker-do` → SDK `CLIENT` span (`anthropic.messages.create`) → `claude-platform` `SERVER` spans (`model_request`, `mcp_tool_use`, `compaction`) → MCP server (`mcp.tools/call lookup_runbook`).
 - **Why MCP uses `SEP-414`:** `stdio` MCP servers have no HTTP headers, and Streamable HTTP multiplexes calls. `SEP-414` puts unprefixed `traceparent`, `tracestate`, and `baggage` inside JSON-RPC `params._meta` so downstream tool spans nest cleanly under `anthropic.mcp_tool_use`.
 - **Why naive token dashboards lie (2×–4× inflation):** A single stitched trace contains an SDK `CLIENT` span, a `claude-platform` `SERVER` wrapper, leaf `anthropic.model_request` spans, at-least-once OTLP retry duplicates, and `cache_read` counts that are *already included* in `input_tokens`. Summing every span turns `1,345` real tokens into `6,375`.

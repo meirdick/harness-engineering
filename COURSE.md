@@ -51,34 +51,41 @@ By the end of Module 1, you will understand and build:
 
 ### High-level concepts: how harnesses and evals work in industry
 
-#### 1. What an agent harness actually is
-A raw LLM call is stateless: you send messages, and the model returns text or a tool-call request. An **agent harness** (Pi, Claude Code, LangGraph, OpenAI Agents SDK) is the runtime loop around the model. Treat a harness as a **state machine managing working memory**, not an ever-expanding chat transcript.
+#### 1. The three parts of an AI agent
+Every production agent separates into **three parts** (following Anthropic's architecture framing):
+1. **The Model (stateless brain):** Takes the current context window in and returns text or a tool request. It has no memory between calls and cannot touch external systems.
+2. **The Harness (agent loop & orchestrator):** Deterministic code around the model (Pi, LangGraph, Claude/OpenAI SDKs). It runs the turn loop, validates tool schemas, enforces safety gates (`ToolPark`, `replay: "unsafe"`, `maxTurns`), compacts context, and emits traces.
+3. **State & Environment (memory, files, tools, context):** Everything outside the model's weights—Durable Object SQLite transcripts and FTS5 indexes, prompt sections, files, tool outputs, and external MCP servers.
 
-Every single turn follows the same five-step lifecycle:
+You rarely retrain **The Model** when an agent fails in production. **Harness engineering** means controlling **The Harness** and shaping **State & Environment** before they enter the model's context window.
+
+- **Where Module 1 sits:** Controls the **Harness ↔ State & Environment boundary** (validating tool inputs, parking unsafe writes, scrubbing untrusted outputs before they reach the Model, and grading final State).
+
+Every turn handshakes across all three parts:
 
 ```text
   User prompt / external event
           │
           ▼
-  1. Assemble working memory: [Static System Prefix] + [History / Summary] + [New Input]
+  1. [Harness ◄─ State] Assemble working memory: [Static System Prefix] + [History / Summary] + [Input]
           │
           ▼
-  2. Model call (returns final text OR one or more tool calls)
+  2. [Harness ──► Model] Model call (returns final text OR one or more tool calls)
           │
-          ├─► Final text ──► Persist state & return answer
+          ├─► Final text ──► Commit state & return answer
           │
           ▼
-  3. Tool boundary: validate args against strict schema (pi-schema / Zod / Pydantic)
+  3. [Harness ──► Environment] Tool boundary: validate args against strict schema (pi-schema / Zod / Pydantic)
      • Read-only (replay: "safe")  -> execute immediately
      • Mutation  (replay: "unsafe") -> park durably until human approval signal arrives
           │
           ▼
-  4. ACI hygiene wrapper (wrapTool):
+  4. [Harness] ACI hygiene wrapper (wrapTool):
      • Pass ToolPark sleep signals through unchanged
      • Strip ANSI color codes, cap size with steering hint, escape & fence untrusted text
           │
           ▼
-  5. Checkpoint turn to durable storage -> if turns < maxTurns, loop to step 1
+  5. [Harness ──► State] Checkpoint turn to durable storage -> if turns < maxTurns, loop to step 1
 ```
 
 #### 2. What happens during a tool call (and why prompts fail as guardrails)
@@ -184,6 +191,8 @@ By the end of Module 2, you will understand and build:
 - **Low-level:** Co-located SQLite FTS5 inside a Durable Object, FTS5 query sanitization for hyphenated IDs, intact-line excerpt scoring, `compactWorkingContext()` identifier pinning, top-level `"otlp": { "binding": "OTLP" }`, and diagnostic SQL queries in Local Explorer and `cf sql`.
 
 ### High-level concepts: state, retrieval, compaction, and edge tracing
+
+- **Where Module 2 sits in the 3-part model:** Engineers **State & Environment** directly (hibernating Durable Object SQLite, co-located FTS5 exact search, prefix-preserving compaction) and instruments the **Harness** where it calls **Model** (`chat`) vs. **Environment** (`execute_tool`).
 
 #### 1. Stateful execution and hibernation
 A normal serverless request runs for a few seconds and exits. An agent waiting 40 minutes for an on-call engineer to approve a rollback cannot hold a process open without burning memory and compute.
@@ -337,6 +346,8 @@ By the end of Module 3, you will understand and build:
 
 ### High-level concepts: distributed traces and token math
 
+- **Where Module 3 sits in the 3-part model:** Traces the **seams across all three parts**—**Harness → Model** (`CLIENT` vs. `SERVER` spans + exact token math) and **Harness / Model → External Environment** (`MCP SEP-414` `params._meta.traceparent`).
+
 #### 1. One trace across three boundaries
 When an incident triage run invokes Claude and Claude calls a runbook MCP server, one W3C `traceparent` (`00-<32-hex-traceId>-<16-hex-spanId>-01`) ties every span into one parent-child tree:
 
@@ -451,6 +462,8 @@ By the end of Module 4, you will understand and build:
 
 ### High-level concepts: the traces-to-evals flywheel and CI gating
 
+- **Where Module 4 sits in the 3-part model:** Closes the loop by **freezing State & Environment** (sanitized JSON fixtures + mock tool payloads) so CI tests your **Harness** deterministically in `< 2s` for `$0` without waiting on a live **Model**.
+
 #### 1. The Traces-to-Evals Flywheel
 Senior agent engineers do not eyeball two chat transcripts after editing a prompt or tool schema. They turn live failures into permanent regression tests:
 
@@ -564,7 +577,7 @@ In Modules 1–4 you built, traced, and tested the harness. In the Capstone you 
 By the end of the Capstone, you will have:
 - Passed the full CI verification gate (`typecheck`, `test`, `eval:replay`, `check`).
 - Generated `showcase/` files backed by your real git history and benchmark numbers.
-- Explained one failure end to end (symptom → span → fix → regression test) without notes.
+- Explained how **Model**, **Harness**, and **State & Environment** interact in your system, and walked through one failure end to end (symptom → span → fix → regression test) without notes.
 
 ### Steps
 1. Run the full verification gate:

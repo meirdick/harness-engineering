@@ -7,6 +7,7 @@
 ---
 
 ## 0. How This Piece Fits In (High-Level & Low-Level)
+- **3-part model layer (freezing `State & Environment` to test the `Harness`):** Because the **Model** is stateless, freezing **State & Environment** in a JSON fixture lets CI test **Harness** regressions deterministically in `< 2s` for `$0`.
 - **The Traces-to-Evals Flywheel:** Production fails → query OTel traces for the `trace_id` → save a sanitized JSON fixture (task + mock tool payload + invariants) → prove Variant A fails and Variant B passes → gate every PR in CI.
 - **Two tiers of CI evals:** Fast deterministic fixture replays (`< 2s`, `$0`, no API keys) run on **every PR** to block regressions; live-model multi-trial golden suites run on a schedule or before prompt/model upgrades to track `pass^3`, cost per 1k runs, and p95 latency.
 - **Deterministic graders vs. LLM-as-a-judge:** Use deterministic code graders first for hard facts (error code cited, abstention on 0 hits, injection blocked, tool ceiling, retry loops, deduplicated token budget). Reserve LLM-as-a-judge for open-ended prose quality.

@@ -7,6 +7,7 @@
 ---
 
 ## 0. How This Piece Fits In (High-Level & Low-Level)
+- **3-part model layer (`State & Environment` + `Harness` spans):** Module 2 shapes **State & Environment** (hibernating DO SQLite, exact FTS5 search, prefix-preserving compaction) and instruments where the **Harness** calls the **Model** (`chat`) vs. **Environment** (`execute_tool`).
 - **Why Durable Objects + local SQLite:** Waiting 40 minutes for human rollback sign-off shouldn't burn compute. `PiHarness` stores `pi_*` checkpoints in the Durable Object's local SQLite right beside `incident_logs_fts` and hibernates at `$0` compute while parked.
 - **Why lexical BM25 beats raw dumps and vector search here:** Raw 25 KB dumps cause quadratic token growth and slice error lines; vector embeddings blur exact codes (`ERR_504_UPSTREAM_RESET`, `req-9f81c2a`, `7c4e91b`). SQLite FTS5 + BM25 gives sub-millisecond exact lookups.
 - **Watch out for FTS5 + SQLite edge cases:** Unquoted hyphens in FTS5 (`req-9f81c2a`) parse as `req NOT 9f81c2a`! Quote sanitized tokens (`"req-9f81c2a"`). Also keep zero `node:*` imports in this folder so it compiles for Cloudflare Workers, and use single quotes `'...'` in SQL (`DQS=0`).

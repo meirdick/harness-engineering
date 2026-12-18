@@ -11,4 +11,4 @@
    ```
 3. **Compare & reflect:** Invite the learner to run `git diff solution -- modules/` to compare their approach against the reference branch.
 4. **Hand off to Showcase Writer:** Load `.agents/skills/build-in-public-journey/SKILL.md` to guide the 4-question reflection interview and run `npm run broadcast` (writing to `showcase/`).
-5. **Rubric sign-off:** Review the Capstone section in `docs/RUBRIC.md` and ask the learner to explain one failure end to end (**symptom → span → fix → regression test**) without notes.
+5. **Rubric sign-off:** Review the Capstone section in `docs/RUBRIC.md` and ask the learner to explain how **The Model**, **The Harness**, and **State & Environment** split responsibilities across one turn, plus walk through one failure end to end (**symptom → span → fix → regression test**) without notes.

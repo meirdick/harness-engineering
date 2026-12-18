@@ -7,7 +7,8 @@
 ---
 
 ## 0. How This Piece Fits In (High-Level & Low-Level)
-- **What a harness does each turn:** Assembles working memory (`[static system prefix] + [history] + [input]`), calls the model, validates tool calls against typed schemas (`pi-schema`), runs tools, sanitizes outputs, commits a checkpoint, and loops until final answer or `maxTurns`.
+- **3-part model layer (`Harness ↔ State & Environment` boundary):** An agent is **The Model** (stateless brain), **The Harness** (turn loop + safety gates), and **State & Environment** (memory, files, tools, logs). Module 1 hardens the Harness boundary before untrusted Environment outputs reach the Model.
+- **What the Harness does each turn:** Assembles working memory from State (`[static system prefix] + [history] + [input]`), calls the Model, validates tool calls against typed schemas (`pi-schema`), runs Environment tools, sanitizes outputs, commits State, and loops until final answer or `maxTurns`.
 - **Why code beats prompt warnings:** ALL-CAPS instructions (`NEVER DO X`) break under indirect prompt injection embedded in logs. Hard safety rules belong in code: `replay: "unsafe"` on mutations, `ToolPark` sleep/wake signals for human approval, and escaped `<untrusted_log_data>` fences.
 - **Why `wrapTool` matters:** One cross-cutting wrapper cleans every tool's text output without touching individual tool handlers—and MUST return `"kind" in result` unchanged so `ToolPark` sleep objects are never corrupted.
 - **Why evals come first:** Recording `pass@3` (at least 1/3 passes) vs. `pass^3` (all 3/3 pass, `(c/n)^3`) before editing code proves whether your change actually fixes reliability.

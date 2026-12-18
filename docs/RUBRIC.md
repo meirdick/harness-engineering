@@ -12,7 +12,7 @@ Run `npm run check -- <1-4>` for automated verification and `npm run progress` t
 
 ## Module 1: Safe Harness Architecture and Eval-First Design
 - **High-level understanding:**
-  - Can explain what an agent harness does on every turn (working-memory assembly → model call → schema validation → tool execution → ACI hygiene → durable checkpoint).
+  - Can explain the 3-part agent model (**The Model** as stateless brain, **The Harness** as deterministic turn loop & safety boundary, and **State & Environment** as memory, files, tools, and context) and how one turn handshakes across all three.
   - Can explain why hard safety rules belong in code (`ToolPark`, `replay: "unsafe"`, escaped fences) rather than ALL-CAPS prompt text, and how this maps to LangGraph or Temporal.
   - Can explain `pass@3` vs. `pass^3` with concrete numbers (e.g., 2/3 passing = `100%` `pass@3` vs. `29.6%` `pass^3`) and why outcome grading beats rigid path assertions.
 - **Low-level journey:**
@@ -66,5 +66,5 @@ Run `npm run check -- <1-4>` for automated verification and `npm run progress` t
   1. Passed the full verification gate (`npm run typecheck && npm test && npm run eval:replay && npm run check`).
   2. Compared `modules/` against the reference branch (`git diff solution -- modules/`).
   3. Generated personal artifacts in `showcase/` via `npm run broadcast` from real metrics.
-  4. Explained both the full single-turn agent lifecycle and one failure end to end (**symptom → span → fix → regression test**) without notes.
+  4. Explained how **The Model**, **The Harness**, and **State & Environment** interact across one turn, plus walked through one failure end to end (**symptom → span → fix → regression test**) without notes.
 - **Met:** All Module 1–4 criteria are Met, `npm run progress` shows 100%, and `showcase/` reflects the learner's own run.

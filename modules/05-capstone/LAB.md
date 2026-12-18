@@ -46,5 +46,5 @@ This generates `showcase/CASE-STUDY.md`, `showcase/X-THREAD.md`, `showcase/LINKE
 
 ## 4. Rubric & Architecture Sign-Off
 Check every criterion in `docs/RUBRIC.md`. You are ready to share your repo and discuss it in technical interviews when you can explain both:
-1. **The full system architecture:** How one turn runs from working-memory assembly and tool validation through compaction, OTel/MCP trace propagation, and CI gating.
+1. **The 3-part architecture:** How **The Model**, **The Harness**, and **State & Environment** separate responsibilities across one agent turn—from working-memory assembly and tool validation through compaction, OTel/MCP trace propagation, and CI gating.
 2. **One failure end to end without notes:** **symptom → OTel span / SQL query → root cause → code fix → CI regression fixture**.
