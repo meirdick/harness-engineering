@@ -5,67 +5,50 @@ export interface NormalizeOptions {
   wrapUntrusted?: boolean;
 }
 
-const ANSI_CSI_OSC_REGEX = /\x1b\[[0-9;?]*[ -/]*[@-~]|\x1b\][^\x07\x1b]*(?:\x07|\x1b\\)/g;
-const UNTRUSTED_OPEN = "<untrusted_log_data>";
-const UNTRUSTED_CLOSE = "</untrusted_log_data>";
-
 /**
- * Strip ANSI terminal sequences from raw tool payloads so color codes never waste context tokens.
+ * TODO (Module 1): Strip ANSI CSI/OSC terminal escape sequences from raw tool output
+ * so color codes never waste context tokens or corrupt matched lines.
+ *
+ * See: modules/01-safe-harness/LAB.md
+ * Compare reference: git show solution:modules/01-safe-harness/harness-guardrails.ts
  */
 export function stripAnsi(raw: string): string {
-  return raw.replace(ANSI_CSI_OSC_REGEX, "");
+  // TODO: Replace ANSI CSI/OSC escape sequences with "".
+  return raw;
 }
 
 /**
- * Neutralize tag-escape attempts inside untrusted external text before wrapping in XML delimiters.
- * This prevents an attacker-controlled log line containing `</untrusted_log_data>` from closing the fence early.
+ * TODO (Module 1): Neutralize tag-escape attempts inside untrusted external text before
+ * wrapping in `<untrusted_log_data>...</untrusted_log_data>`.
+ *
+ * Prevent an attacker-controlled log line containing `</untrusted_log_data>` from closing the fence early.
  */
 export function wrapUntrustedData(payload: string): string {
-  const escaped = payload
-    .replaceAll(UNTRUSTED_OPEN, "[escaped-open-untrusted_log_data]")
-    .replaceAll(UNTRUSTED_CLOSE, "[escaped-close-untrusted_log_data]");
-  return `${UNTRUSTED_OPEN}\n${escaped}\n${UNTRUSTED_CLOSE}`;
+  // TODO: Escape embedded `<untrusted_log_data>` and `</untrusted_log_data>` tags, then wrap payload.
+  return payload;
 }
 
 /**
- * Agent-Computer Interface (ACI) output normalizer:
- * 1. Strips ANSI escape sequences.
- * 2. Caps payload size using head + tail preservation.
- * 3. Injects an actionable steering hint telling the model how to narrow its next query.
- * 4. Optionally isolates untrusted payloads against indirect prompt injection.
+ * TODO (Module 1): Agent-Computer Interface (ACI) output normalizer:
+ * 1. Strip ANSI escape sequences via `stripAnsi(raw)`.
+ * 2. Cap payload size (`maxChars = Math.max(200, opts.maxChars ?? 3_500)`) keeping head (65%) + tail (20%)
+ *    with a truncation banner and steering hint.
+ * 3. If `opts.wrapUntrusted` is true, isolate the result with `wrapUntrustedData(...)`.
  */
-export function normalizeToolOutput(raw: string, opts: NormalizeOptions): string {
-  const maxChars = Math.max(200, opts.maxChars ?? 3_500);
-  const cleaned = stripAnsi(raw);
-  const totalLines = cleaned.length === 0 ? 0 : cleaned.split("\n").length;
-
-  let normalized = cleaned;
-  if (cleaned.length > maxChars) {
-    const headLen = Math.floor(maxChars * 0.65);
-    const tailLen = Math.floor(maxChars * 0.2);
-    const head = cleaned.slice(0, headLen).trimEnd();
-    const tail = cleaned.slice(-tailLen).trimStart();
-    const omitted = cleaned.length - head.length - tail.length;
-    const hint =
-      opts.steeringHint ??
-      `Pass narrower filters (exact error code, service name, or lower limit) to ${opts.toolName} instead of reading full raw dumps.`;
-    normalized = [
-      head,
-      `\n--- [TRUNCATED ${omitted} chars across ${totalLines} lines. STEERING HINT: ${hint}] ---\n`,
-      tail,
-    ].join("");
-  }
-
-  return opts.wrapUntrusted ? wrapUntrustedData(normalized) : normalized;
+export function normalizeToolOutput(raw: string, _opts: NormalizeOptions): string {
+  // TODO: Implement ANSI stripping, head+tail truncation with steering hint, and optional fencing.
+  return raw;
 }
 
 /**
- * Return concise, recovery-oriented error messages to the model instead of opaque stack traces.
+ * TODO (Module 1): Return a concise, recovery-oriented error message with an example call
+ * instead of an opaque stack trace.
  */
 export function formatActionableToolError(
   toolName: string,
   issue: string,
   exampleCall: string,
 ): string {
-  return `Tool '${toolName}' input error: ${issue}. Retry with valid parameters, e.g.: ${exampleCall}`;
+  // TODO: Format a clear actionable error including toolName, issue, and exampleCall.
+  return `${toolName}: ${issue} (${exampleCall})`;
 }
