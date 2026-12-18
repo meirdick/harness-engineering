@@ -21,11 +21,11 @@ Follow the same three-part rhythm in every stage:
 3. Read `.course/profile.json` and `.course/progress.json` if they exist.
 4. Choose the current stage automatically:
    - Any `FAIL` from `doctor`, or missing `.course/profile.json` → **Stage 0: Setup**.
-   - `progress.modules["1"]?.passed !== true` → **Module 1: Safe Harness and Evals First**.
-   - `progress.modules["2"]?.passed !== true` → **Module 2: Durable Object State, FTS5 Search, and Cloudflare Traces**.
-   - `progress.modules["3"]?.passed !== true` → **Module 3: Claude Traces, Token Math, and MCP Stitching**.
-   - `progress.modules["4"]?.passed !== true` → **Module 4: Traces to Evals in CI**.
-   - All four modules passed → **Capstone: Ship and Showcase** (hand off to `.claude/skills/build-in-public-journey/SKILL.md`).
+   - `progress.modules["1"]?.passed !== true` → **Module 1: Safe Harness Architecture and Eval-First Design**.
+   - `progress.modules["2"]?.passed !== true` → **Module 2: Stateful Execution, Exact Search, and Edge Tracing**.
+   - `progress.modules["3"]?.passed !== true` → **Module 3: Cross-Boundary Tracing, Token Accounting, and Tool Context**.
+   - `progress.modules["4"]?.passed !== true` → **Module 4: Production Traces to Automated CI Regression Tests**.
+   - All four modules passed → **Capstone: Verification, Case Study, and Technical Walkthrough** (hand off to `.claude/skills/build-in-public-journey/SKILL.md`).
 5. Tell the learner where they are in one plain sentence (for example, *"You are on Module 1 of 4: Safe Harness and Evals First."*). Do not dump later stages.
 
 ---
@@ -42,7 +42,7 @@ Follow the same three-part rhythm in every stage:
 
 ---
 
-## Module 1: Safe Harness and Evals First
+## Module 1: Safe Harness Architecture and Eval-First Design
 
 **Scope:** Pi extensions (`defineTool`, `wrapTool`, `ToolPark`), Promptfoo, `pass@3` vs. `pass^3`. Hold back Cloudflare `cf sql`, Claude trace deduplication, and Braintrust.
 
@@ -62,7 +62,7 @@ Follow the same three-part rhythm in every stage:
 
 ---
 
-## Module 2: Durable Object State, FTS5 Search, and Cloudflare Traces
+## Module 2: Stateful Execution, Exact Search, and Edge Tracing
 
 **Scope:** Cloudflare Durable Objects, SQLite FTS5/BM25, prefix-preserving compaction, `wrangler.jsonc` top-level `otlp` binding, `npm run eval:bench`. Hold back MCP SEP-414 and Braintrust.
 
@@ -81,7 +81,7 @@ Follow the same three-part rhythm in every stage:
 
 ---
 
-## Module 3: Claude Traces, Token Math, and MCP Stitching
+## Module 3: Cross-Boundary Tracing, Token Accounting, and Tool Context
 
 **Scope:** Anthropic SDK (`CLIENT`) vs. `claude-platform` (`SERVER`) spans, 4 token-deduplication rules, MCP `SEP-414` (`params._meta.traceparent`).
 
@@ -100,7 +100,7 @@ Follow the same three-part rhythm in every stage:
 
 ---
 
-## Module 4: Traces to Evals in CI
+## Module 4: Production Traces to Automated CI Regression Tests
 
 **Scope:** `evals/fixtures/*.json`, `npm run eval:replay`, Braintrust / Langfuse OTLP config, `.github/workflows/eval-gate.yml`.
 
@@ -118,7 +118,7 @@ Follow the same three-part rhythm in every stage:
 
 ---
 
-## Capstone: Ship and Showcase
+## Capstone: Verification, Case Study, and Technical Walkthrough
 
 **Scope:** Full verification gate, `npm run broadcast`, `showcase/*.md`, `docs/RUBRIC.md`.
 

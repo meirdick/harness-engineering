@@ -67,27 +67,33 @@
       kicker: 'Stage 0 · 5 minutes',
       heading: 'Local Environment Setup',
       tools: ['Node 22+', 'Built-in SQLite FTS5'],
-      preview: 'Verify Node 22 built-in SQLite FTS5, course packages, and Wrangler OTLP config locally before touching any agent code. No paid API keys required.',
+      alternatives: '',
+      previewHeading: 'What you will do',
+      outcomesHeading: 'Steps',
+      preview: 'Install dependencies, save your local profile, and verify Node 22 built-in SQLite FTS5, packages, and Wrangler config before touching any agent code. No paid API keys required.',
       outcomes: [
         'Install dependencies and save your local profile in .course/profile.json.',
         'Run npm run doctor to confirm node-runtime, node-sqlite-fts5, course-packages, and wrangler-otlp pass with 0 FAIL.',
         'Open the local web guide (npm run ui) or start the coding-agent coach in Claude Code, Codex, or Antigravity.'
       ],
-      recap: 'Your local runtime supports Node 22 SQLite FTS5, progress is tracked in .course/progress.json, and you are ready for Module 1.',
+      recap: '',
       files: ['.course/profile.json', '.course/progress.json'],
       command: 'npm run doctor',
       rubric: 'Passes with 0 FAIL across runtime, FTS5, packages, and Wrangler OTLP config.'
     },
     {
       kicker: 'Module 1 · 90 minutes',
-      heading: 'Build a Safe Harness and Write Evals First',
+      heading: 'Safe Harness Architecture and Eval-First Design',
       tools: ['Pi (@earendil-works/pi-durable)', 'Promptfoo'],
-      preview: 'Structure an agent harness so hard safety boundaries live in code, not in prompt text, and record a multi-trial baseline before making any optimization.',
+      alternatives: 'LangGraph, OpenAI Agents SDK, Anthropic Agent SDK, Inspect AI, DeepEval',
+      previewHeading: '1. Skills you learn',
+      outcomesHeading: '2. Lesson & Lab',
+      preview: 'Separate safe reads from unsafe writes, enforce human approvals in code instead of prompts, fence untrusted tool output, and measure multi-trial consistency (pass@3 vs. pass^3).',
       outcomes: [
-        'Separate read-only tools (replay: "safe") from mutations (replay: "unsafe") in per-session Pi extensions.',
+        'Separate read-only tools (replay: "safe") from mutations (replay: "unsafe") in per-session extensions.',
         'Gate rollbacks behind a durable ToolPark sleep signal instead of an ALL-CAPS prompt warning.',
         'Strip ANSI noise and fence untrusted log data with escaped closing tags in wrapTool.',
-        'Record Variant A baseline (~1.9% pass^3, 0% injection block) and compare pass@3 vs. pass^3.'
+        'Record Variant A baseline (~1.9% pass^3, 0% injection block) before making fixes.'
       ],
       recap: 'Safety invariants (ToolPark, replay: "unsafe", escaped fences) live in harness code, wrapTool sanitizes all tool outputs uniformly, and pass^3 exposes flakiness.',
       files: [
@@ -101,16 +107,19 @@
     },
     {
       kicker: 'Module 2 · 90 minutes',
-      heading: 'Durable Object State, FTS5 Search, and Cloudflare Traces',
+      heading: 'Stateful Execution, Exact Search, and Edge Tracing',
       tools: ['Cloudflare Durable Objects', 'SQLite FTS5 / BM25', 'Cloudflare otlp binding'],
-      preview: 'Make the harness fast, accurate on noisy 25 KB logs, and observable at the edge while keeping src/core/ portable across Node 22 and Workers.',
+      alternatives: 'Temporal, Restate, PostgreSQL tsvector / Elasticsearch, Honeycomb, Jaeger, Grafana Tempo',
+      previewHeading: '1. Skills you learn',
+      outcomesHeading: '2. Lesson & Lab',
+      preview: 'Co-locate exact lexical search beside hibernating agent state, compact context without losing error codes or commit SHAs, and collect and query OTLP traces.',
       outcomes: [
-        'Co-locate SQLite FTS5/BM25 exact-match lookup beside Pi state in the Durable Object (0 compute billed while parked).',
+        'Put SQLite FTS5/BM25 exact-match lookup beside agent state in a Durable Object (0 compute billed while parked).',
         'Apply prefix-preserving compaction that keeps prompt cache warm (75.2%) without dropping ERR_* codes or commit SHAs.',
         'Wire top-level "otlp": { "binding": "OTLP" } in wrangler.jsonc and query traces locally or with cf sql.',
         'Run the 60-trial/variant A/B benchmark (npm run eval:bench) and verify -99.0% tokens/success.'
       ],
-      recap: 'Exact lexical search beats raw log dumps on both accuracy and token cost, and Cloudflare OTLP gives edge visibility locally and in production.',
+      recap: 'Exact lexical search beats raw log dumps on both accuracy and token cost, and standard OTLP export gives trace visibility locally and in production.',
       files: [
         'wrangler.jsonc',
         'src/harness/incident-agent-do.ts',
@@ -123,15 +132,18 @@
     },
     {
       kicker: 'Module 3 · 90 minutes',
-      heading: 'Claude Traces, Token Math, and MCP Stitching',
+      heading: 'Cross-Boundary Tracing, Token Accounting, and Tool Context',
       tools: ['Claude Traces (SDK + API OTel)', 'MCP SEP-414 (_meta.traceparent)'],
-      preview: 'Connect your Worker trace across the Claude API and into a downstream MCP runbook server, and fix naive span summing that overcounts tokens by 2x to 4x.',
+      alternatives: 'OpenInference / OpenLLMetry, Arize Phoenix, Helicone, Datadog LLM Observability',
+      previewHeading: '1. Skills you learn',
+      outcomesHeading: '2. Lesson & Lab',
+      preview: 'Distinguish client vs. server model spans, propagate W3C traceparent across HTTP and JSON-RPC tool boundaries, and compute accurate token totals without 2x–4x double-counting.',
       outcomes: [
-        'Distinguish Anthropic SDK CLIENT spans from claude-platform SERVER spans (model_request, compaction, mcp_tool_use).',
+        'Distinguish SDK CLIENT spans from model-platform SERVER spans (model_request, compaction, mcp_tool_use).',
         'Propagate W3C traceparent via JSON-RPC params._meta (SEP-414) so stdio MCP calls nest under tool-use spans.',
         'Enforce the 4 deduplication rules in token-accounting.ts (1,345 real tokens vs. 6,375 naive bug).'
       ],
-      recap: 'One W3C traceparent links Worker, Claude internal spans, and MCP tool calls with exact, non-duplicated token accounting.',
+      recap: 'One W3C traceparent links your edge runtime, internal model spans, and downstream tool servers with exact, non-duplicated token accounting.',
       files: [
         'src/claude-client/traced-runner.ts',
         'src/mcp/runbook-server.ts',
@@ -142,9 +154,12 @@
     },
     {
       kicker: 'Module 4 · 75 minutes',
-      heading: 'Traces to Evals in CI',
-      tools: ['Braintrust or Langfuse', 'GitHub Actions CI'],
-      preview: 'Close the production loop: turn 3 captured failure traces into < 2s offline CI regression tests and route standard OTLP to Braintrust or Langfuse.',
+      heading: 'Production Traces to Automated CI Regression Tests',
+      tools: ['Braintrust or self-hosted Langfuse', 'GitHub Actions'],
+      alternatives: 'LangSmith, Weights & Biases Weave, Confident AI, GitLab CI, Buildkite',
+      previewHeading: '1. Skills you learn',
+      outcomesHeading: '2. Lesson & Lab',
+      preview: 'Convert live production trace failures into fast deterministic fixtures, gate pull requests with offline evals, and keep OTLP ingestion backend-agnostic.',
       outcomes: [
         'Replay 3 real failure fixtures (retry thrash, zero-hit hallucination, prompt injection) offline in under 2 seconds.',
         'Route standard OTLP spans to Braintrust or self-hosted Langfuse without rewriting instrumentation.',
@@ -163,9 +178,12 @@
     },
     {
       kicker: 'Capstone · 30 minutes',
-      heading: 'Ship & Showcase',
+      heading: 'Verification, Case Study, and Technical Walkthrough',
       tools: ['Verification Gate', 'npm run broadcast', 'RUBRIC.md'],
-      preview: 'Run the full verification gate across the repository and publish a metric-backed case study and interview talk track grounded in your real commits and benchmark.',
+      alternatives: '',
+      previewHeading: '1. Skills you learn',
+      outcomesHeading: '2. Lesson & Lab',
+      preview: 'Run a full verification gate across the repository, write a metric-backed engineering case study, and defend system design trade-offs with concrete evidence.',
       outcomes: [
         'Pass the full verification gate: typecheck, Vitest suite, 3/3 replay fixtures, and Modules 1–4 checks.',
         'Complete the 4-question reflection interview via npm run broadcast (or the build-in-public-journey skill).',
@@ -190,9 +208,14 @@
   var elKicker = document.getElementById('stage-kicker');
   var elHeading = document.getElementById('stage-heading');
   var elTools = document.getElementById('stage-tools');
+  var elPreviewHeading = document.getElementById('stage-preview-heading');
+  var elOutcomesHeading = document.getElementById('stage-outcomes-heading');
   var elPreview = document.getElementById('stage-preview');
   var elOutcomes = document.getElementById('stage-outcomes');
+  var elRecapBlock = document.getElementById('stage-recap-block');
   var elRecap = document.getElementById('stage-recap');
+  var elAltBox = document.getElementById('stage-alt-box');
+  var elAlternatives = document.getElementById('stage-alternatives');
   var elFiles = document.getElementById('stage-files');
   var elCommand = document.getElementById('stage-command');
   var elRubric = document.getElementById('stage-rubric');
@@ -212,8 +235,13 @@
 
     elKicker.textContent = data.kicker;
     elHeading.textContent = data.heading;
+    if (elPreviewHeading) elPreviewHeading.textContent = data.previewHeading;
+    if (elOutcomesHeading) elOutcomesHeading.textContent = data.outcomesHeading;
     elPreview.textContent = data.preview;
+    if (elRecapBlock) elRecapBlock.hidden = !data.recap;
     elRecap.textContent = data.recap;
+    if (elAltBox) elAltBox.hidden = !data.alternatives;
+    if (elAlternatives) elAlternatives.textContent = data.alternatives;
     elCommand.textContent = data.command;
     elRubric.textContent = data.rubric;
 

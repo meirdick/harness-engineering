@@ -16,8 +16,8 @@ const STAGES = [
   {
     id: 1,
     key: "module-1",
-    shortTitle: "Module 1: Harness & Evals",
-    title: "Module 1: Build a Safe Harness and Write Evals First",
+    shortTitle: "Module 1: Safe Harness & Evals",
+    title: "Module 1: Safe Harness Architecture and Eval-First Design",
     headingMatch: /^##\s+Module 1/i,
     tools: ["Pi Extensions", "ToolPark", "Promptfoo"],
     steps: [
@@ -29,8 +29,8 @@ const STAGES = [
   {
     id: 2,
     key: "module-2",
-    shortTitle: "Module 2: Search & CF Traces",
-    title: "Module 2: Durable Object State, FTS5 Search, and Cloudflare Traces",
+    shortTitle: "Module 2: State, Search & Tracing",
+    title: "Module 2: Stateful Execution, Exact Search, and Edge Tracing",
     headingMatch: /^##\s+Module 2/i,
     tools: ["Durable Objects", "SQLite FTS5", "Cloudflare OTLP"],
     steps: [
@@ -42,8 +42,8 @@ const STAGES = [
   {
     id: 3,
     key: "module-3",
-    shortTitle: "Module 3: Claude Traces & MCP",
-    title: "Module 3: Claude Traces, Token Math, and MCP Stitching",
+    shortTitle: "Module 3: Tracing & Token Math",
+    title: "Module 3: Cross-Boundary Tracing, Token Accounting, and Tool Context",
     headingMatch: /^##\s+Module 3/i,
     tools: ["Claude Traces", "Token Deduplication", "MCP SEP-414"],
     steps: [
@@ -55,8 +55,8 @@ const STAGES = [
   {
     id: 4,
     key: "module-4",
-    shortTitle: "Module 4: Traces to CI",
-    title: "Module 4: Traces to Evals in CI",
+    shortTitle: "Module 4: Traces to CI Evals",
+    title: "Module 4: Production Traces to Automated CI Regression Tests",
     headingMatch: /^##\s+Module 4/i,
     tools: ["Braintrust / Langfuse", "GitHub Actions"],
     steps: [
@@ -68,8 +68,8 @@ const STAGES = [
   {
     id: 5,
     key: "capstone",
-    shortTitle: "Capstone: Ship & Showcase",
-    title: "Capstone: Ship & Showcase",
+    shortTitle: "Capstone: Verify & Showcase",
+    title: "Capstone: Verification, Case Study, and Technical Walkthrough",
     headingMatch: /^##\s+Capstone/i,
     tools: ["Verification Gate", "npm run broadcast", "RUBRIC.md"],
     steps: [

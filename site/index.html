@@ -258,22 +258,22 @@
             </button>
             <button type="button" class="stage-tab" role="tab" id="tab-stage-2" aria-selected="false" aria-controls="panel-stage" data-stage="2">
               <span class="tab-code">Module 2</span>
-              <span class="tab-title">FTS5 &amp; Cloudflare Traces</span>
+              <span class="tab-title">State, Search &amp; Tracing</span>
               <span class="tab-time">90 min</span>
             </button>
             <button type="button" class="stage-tab" role="tab" id="tab-stage-3" aria-selected="false" aria-controls="panel-stage" data-stage="3">
               <span class="tab-code">Module 3</span>
-              <span class="tab-title">Claude &amp; MCP Stitching</span>
+              <span class="tab-title">Tracing &amp; Token Math</span>
               <span class="tab-time">90 min</span>
             </button>
             <button type="button" class="stage-tab" role="tab" id="tab-stage-4" aria-selected="false" aria-controls="panel-stage" data-stage="4">
               <span class="tab-code">Module 4</span>
-              <span class="tab-title">Traces to Evals in CI</span>
+              <span class="tab-title">Traces to CI Evals</span>
               <span class="tab-time">75 min</span>
             </button>
             <button type="button" class="stage-tab" role="tab" id="tab-stage-5" aria-selected="false" aria-controls="panel-stage" data-stage="5">
               <span class="tab-code">Capstone</span>
-              <span class="tab-title">Ship &amp; Showcase</span>
+              <span class="tab-title">Verify &amp; Showcase</span>
               <span class="tab-time">30 min</span>
             </button>
           </div>
@@ -294,24 +294,28 @@
             <div class="stage-body">
               <div class="stage-flow">
                 <div class="flow-block">
-                  <h4>1. Preview</h4>
-                  <p id="stage-preview">Verify Node 22 built-in SQLite FTS5, course packages, and Wrangler OTLP config locally before touching any agent code. No API keys required.</p>
+                  <h4 id="stage-preview-heading">What you will do</h4>
+                  <p id="stage-preview">Install dependencies, save your local profile, and verify Node 22 built-in SQLite FTS5, packages, and Wrangler config before touching any agent code. No API keys required.</p>
                 </div>
                 <div class="flow-block">
-                  <h4>2. Lesson &amp; Lab</h4>
+                  <h4 id="stage-outcomes-heading">Steps</h4>
                   <ul class="stage-list" id="stage-outcomes">
                     <li>Install dependencies and save your local profile in <code>.course/profile.json</code>.</li>
                     <li>Run <code>npm run doctor</code> to confirm <code>node-runtime</code>, <code>node-sqlite-fts5</code>, <code>course-packages</code>, and <code>wrangler-otlp</code> pass.</li>
                     <li>Launch the local web guide (<code>npm run ui</code>) or start the coding-agent coach.</li>
                   </ul>
                 </div>
-                <div class="flow-block">
+                <div class="flow-block" id="stage-recap-block" hidden>
                   <h4>3. Recap &amp; Check</h4>
-                  <p id="stage-recap">Your local runtime supports Node 22 SQLite FTS5, progress is tracked in <code>.course/progress.json</code>, and you are ready for Module 1.</p>
+                  <p id="stage-recap"></p>
                 </div>
               </div>
 
               <div class="stage-meta">
+                <div class="meta-box" id="stage-alt-box" hidden>
+                  <h4>Other tools in this space</h4>
+                  <p class="meta-note" id="stage-alternatives"></p>
+                </div>
                 <div class="meta-box">
                   <h4>Files for this stage</h4>
                   <ul class="file-list" id="stage-files">

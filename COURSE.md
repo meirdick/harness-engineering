@@ -1,16 +1,16 @@
 # Production Agent Engineering
 
 **Time:** About 6 hours across 6 stages (Stage 0 + 4 modules + Capstone)  
-**How to read this:** Take one stage at a time. Each stage introduces only the tools and files you need for that step, explains what you are building, walks you through the lab, and ends with a check command.
+**How to read this:** Take one stage at a time. Each module teaches a transferable agent-engineering skill first, then applies it with 1–2 concrete tools (and notes common alternatives in the ecosystem).
 
 ---
 
 ## Stage 0: Setup (5 min)
 
-### What you will learn
-Before touching agent code, make sure your local machine can run everything offline. In this stage you check Node 22+, built-in SQLite FTS5, installed packages, and your local profile. You do not need any API keys yet.
+### What you will do
+Before touching agent code, make sure your local machine can run everything offline. You will install dependencies, save a local profile, and verify Node 22+, built-in SQLite FTS5, installed packages, and Wrangler config. No API keys are needed yet.
 
-### The lesson and lab
+### Steps
 1. Install dependencies:
    ```bash
    npm install
@@ -28,25 +28,22 @@ Before touching agent code, make sure your local machine can run everything offl
    ```bash
    npm run ui
    ```
-   Open `http://localhost:4310`. It opens directly to your current stage and tracks your checklist in `.course/progress.json`.
-
-### What you just learned
-- Node 22's built-in SQLite FTS5 is working on your machine.
-- Your progress is saved locally in `.course/progress.json`.
-- You are ready for **Module 1**.
+   Open `http://localhost:4310`. It opens directly to your current stage and tracks your progress in `.course/progress.json`.
 
 ---
 
-## Module 1: Safe Harness and Evals First (90 min)
+## Module 1: Safe Harness Architecture and Eval-First Design (90 min)
 
-**Tools in this stage:** Pi (`@earendil-works/pi-durable`), Promptfoo  
-**Files for this stage:** `src/core/aci-normalizer.ts`, `src/extensions/incident-tools.ext.ts`, `src/extensions/aci-hygiene.ext.ts`, `src/extensions/registry.ts`
+- **Skills you learn:** Separating safe reads from unsafe writes, enforcing human approvals in code instead of prompts, fencing untrusted tool output, and measuring multi-trial consistency (`pass@k` vs. `pass^k`).
+- **Tools used in this stage:** Pi (`@earendil-works/pi-durable`), Promptfoo
+- **Other tools in this space:** LangGraph, OpenAI Agents SDK, Anthropic Agent SDK, Inspect AI, DeepEval
+- **Files for this stage:** `src/core/aci-normalizer.ts`, `src/extensions/incident-tools.ext.ts`, `src/extensions/aci-hygiene.ext.ts`, `src/extensions/registry.ts`
 
 ### What you will learn
 Prompts are a weak place to enforce safety rules. In this module you move safety boundaries into harness code and measure how reliable the agent is across repeated runs before changing anything.
 
 By the end of Module 1, you will:
-- Separate read-only tools from write actions using Pi extensions.
+- Separate read-only tools from write actions using composable extensions.
 - Pause risky rollbacks for human approval (`ToolPark`) instead of relying on a prompt warning.
 - Fence untrusted log output so text inside logs cannot hijack tool calls.
 - Measure both `pass@3` (at least 1 of 3 trials passes) and `pass^3` (all 3 of 3 trials pass).
@@ -93,7 +90,7 @@ Always track two numbers across 3 trials:
 - Safety boundaries (`ToolPark`, `replay: "unsafe"`, escaped fences) belong in code, not prompt text.
 - `wrapTool` applies output hygiene across every tool in one place.
 - `pass^3` catches flaky behavior that `pass@3` hides.
-- **Next:** Move to **Module 2** to add exact-match search and Cloudflare tracing.
+- **Next:** Move to **Module 2** to add exact-match search and edge tracing.
 
 ### Further reading
 - **Anthropic:** [Building effective AI agents](https://www.anthropic.com/research/building-effective-agents) and [Writing effective tools for AI agents](https://www.anthropic.com/research/writing-tools-for-agents)
@@ -103,10 +100,12 @@ Always track two numbers across 3 trials:
 
 ---
 
-## Module 2: Durable Object State, FTS5 Search, and Cloudflare Traces (90 min)
+## Module 2: Stateful Execution, Exact Search, and Edge Tracing (90 min)
 
-**Tools in this stage:** Cloudflare Durable Objects, SQLite FTS5/BM25, Cloudflare `otlp` binding (`wrangler.jsonc`, `cf sql`)  
-**Files for this stage:** `wrangler.jsonc`, `src/harness/incident-agent-do.ts`, `src/core/fts-index.ts`, `src/core/compaction.ts`, `src/telemetry/cloudflare-queries.ts`
+- **Skills you learn:** Hibernation-safe stateful execution, exact lexical search (BM25/FTS5) over noisy logs, prefix-preserving compaction, and OTLP trace collection and SQL querying.
+- **Tools used in this stage:** Cloudflare Durable Objects, SQLite FTS5, Cloudflare `otlp` binding (`wrangler.jsonc`, `cf sql`)
+- **Other tools in this space:** Temporal, Restate, PostgreSQL `tsvector` / Elasticsearch, Honeycomb, Jaeger, Grafana Tempo
+- **Files for this stage:** `wrangler.jsonc`, `src/harness/incident-agent-do.ts`, `src/core/fts-index.ts`, `src/core/compaction.ts`, `src/telemetry/cloudflare-queries.ts`
 
 ### What you will learn
 In Module 1 you made the harness safe. Now you make it fast, accurate on noisy logs, and observable at the edge.
@@ -151,8 +150,8 @@ Dumping 25 KB raw logs into context causes silent retry loops and slices error l
 ### What you just learned
 - Exact lexical search (FTS5 + BM25) beats raw log dumps on both accuracy and token cost.
 - Prefix-preserving compaction keeps prompt caching warm while pinning critical identifiers.
-- Cloudflare's `otlp` binding lets you inspect Durable Object agent traces locally and in production.
-- **Next:** Move to **Module 3** to connect your Worker trace to Claude's internal spans and an MCP server.
+- Standard OTLP export lets you inspect stateful agent traces locally and in production.
+- **Next:** Move to **Module 3** to connect your edge trace across the model API and into downstream tool servers.
 
 ### Further reading
 - **Cloudflare:** [Agent tracing changelog (Dec 17, 2026)](https://developers.cloudflare.com/changelog/post/2026-12-17-agent-tracing/), [Pi Harness Docs](https://developers.cloudflare.com/agents/harnesses/pi/), and [Agents Tracing Docs](https://developers.cloudflare.com/agents/runtime/observability/tracing/)
@@ -161,29 +160,31 @@ Dumping 25 KB raw logs into context causes silent retry loops and slices error l
 
 ---
 
-## Module 3: Claude Traces, Token Math, and MCP Stitching (90 min)
+## Module 3: Cross-Boundary Tracing, Token Accounting, and Tool Context (90 min)
 
-**Tools in this stage:** Claude Traces (Anthropic SDK + Claude API OTel), MCP (`SEP-414` `_meta.traceparent`)  
-**Files for this stage:** `src/claude-client/traced-runner.ts`, `src/mcp/runbook-server.ts`, `src/core/token-accounting.ts`
+- **Skills you learn:** Distinguishing client vs. server model spans, propagating W3C `traceparent` across HTTP and JSON-RPC tool servers, and deduplicating token and cache counts accurately.
+- **Tools used in this stage:** Claude Traces (Anthropic SDK + API OTel), MCP (`SEP-414` `_meta.traceparent`)
+- **Other tools in this space:** OpenInference / OpenLLMetry, Arize Phoenix, Helicone, Datadog LLM Observability
+- **Files for this stage:** `src/claude-client/traced-runner.ts`, `src/mcp/runbook-server.ts`, `src/core/token-accounting.ts`
 
 ### What you will learn
-In Module 2 you traced the Worker side. Now you extend that trace across the model API into a downstream MCP tool server, and you learn why naive dashboards often overcount tokens by 2× to 4×.
+In Module 2 you traced the Worker side. Now you extend that trace across the model API into a downstream tool server, and you learn why naive dashboards often overcount tokens by 2× to 4×.
 
 By the end of Module 3, you will:
-- Tell apart Anthropic SDK `CLIENT` spans and `claude-platform` `SERVER` spans.
+- Tell apart SDK `CLIENT` spans and model-platform `SERVER` spans.
 - Pass W3C `traceparent` inside JSON-RPC `params._meta` (`SEP-414`) so MCP tool calls nest under the model span.
 - Compute exact token totals and cache hit rates without double-counting.
 
 ### The lesson and lab
 
-#### 1. Both halves of Claude tracing
-- **Anthropic SDK (`CLIENT`):** Configured in code (`@anthropic-ai/sdk`). Defaults to `metadata_only`. If `@opentelemetry/instrumentation-undici` is also active, set `propagation: false` so you do not send duplicate `traceparent` headers.
-- **Claude API (`SERVER`, `service.name = "claude-platform"`):** Configured in Claude Console. Emits internal `anthropic.model_request`, `anthropic.tool_use`, `anthropic.mcp_tool_use`, and `anthropic.compaction` spans.
+#### 1. Both halves of model tracing
+- **SDK (`CLIENT`):** Configured in code (`@anthropic-ai/sdk`). Defaults to `metadata_only`. If `@opentelemetry/instrumentation-undici` is also active, set `propagation: false` so you do not send duplicate `traceparent` headers.
+- **Model API (`SERVER`, `service.name = "claude-platform"`):** Configured in Claude Console. Emits internal `anthropic.model_request`, `anthropic.tool_use`, `anthropic.mcp_tool_use`, and `anthropic.compaction` spans.
 
-#### 2. Stitching MCP calls with `SEP-414`
+#### 2. Stitching tool servers with `SEP-414`
 HTTP headers do not exist over `stdio` MCP transports. `SEP-414` carries unprefixed W3C `traceparent`, `tracestate`, and `baggage` inside JSON-RPC `params._meta`. Your MCP server extracts that context so runbook lookups nest cleanly under `anthropic.mcp_tool_use`.
 
-#### 3. Four rules of Claude token accounting
+#### 3. Four rules of accurate token accounting
 Summing `gen_ai.usage.input_tokens` across every span in a trace overcounts badly. `src/core/token-accounting.ts` follows four rules:
 1. Deduplicate at-least-once span deliveries by `(traceId, spanId)`.
 2. When `claude-platform` `SERVER` spans exist, ignore SDK `CLIENT` spans (`anthropic.messages.create`).
@@ -201,7 +202,7 @@ Summing `gen_ai.usage.input_tokens` across every span in a trace overcounts badl
 4. Stuck? Run `npm run stuck -- 3`.
 
 ### What you just learned
-- One W3C `traceparent` links your Worker, Claude's internal spans, and your MCP server.
+- One W3C `traceparent` links your edge runtime, internal model spans, and downstream tool servers.
 - Naive span summing double-counts `CLIENT` + `SERVER` spans, wrappers, retries, and cache reads.
 - **Next:** Move to **Module 4** to turn real failing traces into automated CI regression tests.
 
@@ -211,10 +212,12 @@ Summing `gen_ai.usage.input_tokens` across every span in a trace overcounts badl
 
 ---
 
-## Module 4: Traces to Evals in CI (75 min)
+## Module 4: Production Traces to Automated CI Regression Tests (75 min)
 
-**Tools in this stage:** Braintrust (or self-hosted Langfuse), GitHub Actions CI gate  
-**Files for this stage:** `evals/fixtures/*.json`, `evals/replay-fixture.ts`, `evals/braintrust.eval.ts`, `evals/langfuse-adapter.ts`, `.github/workflows/eval-gate.yml`
+- **Skills you learn:** Converting live trace failures into fast deterministic fixtures, gating pull requests with evals, and keeping OTLP ingestion backend-agnostic.
+- **Tools used in this stage:** Braintrust (or self-hosted Langfuse), GitHub Actions
+- **Other tools in this space:** LangSmith, Weights & Biases Weave, Confident AI, GitLab CI, Buildkite
+- **Files for this stage:** `evals/fixtures/*.json`, `evals/replay-fixture.ts`, `evals/braintrust.eval.ts`, `evals/langfuse-adapter.ts`, `.github/workflows/eval-gate.yml`
 
 ### What you will learn
 In Modules 1–3 you built a safe harness, sped up search, and connected traces end to end. Now you close the loop: every production failure trace becomes a deterministic test that runs on every pull request.
@@ -262,10 +265,11 @@ Because your harness emits standard OTLP, you can send spans to **Braintrust** (
 
 ---
 
-## Capstone: Ship and Showcase (30 min)
+## Capstone: Verification, Case Study, and Technical Walkthrough (30 min)
 
-**Tools in this stage:** Full verification gate, `npm run broadcast`  
-**Files for this stage:** `showcase/CASE-STUDY.md`, `showcase/X-THREAD.md`, `showcase/LINKEDIN-POST.md`, `showcase/INTERVIEW-TALK-TRACK.md`, `docs/RUBRIC.md`
+- **Skills you learn:** Running a full verification gate, writing metric-backed engineering postmortems, and defending system design trade-offs with evidence.
+- **Tools used in this stage:** `npm run broadcast`, `docs/RUBRIC.md`
+- **Files for this stage:** `showcase/CASE-STUDY.md`, `showcase/X-THREAD.md`, `showcase/LINKEDIN-POST.md`, `showcase/INTERVIEW-TALK-TRACK.md`, `docs/RUBRIC.md`
 
 ### What you will learn
 In Modules 1–4 you built, traced, and tested the harness. In the Capstone you run the full repository verification gate, reflect on what broke and what moved your numbers, and generate public write-ups grounded in your actual benchmark results.

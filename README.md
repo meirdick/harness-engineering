@@ -26,14 +26,18 @@ From there, pick how you want to work through the material:
 
 ## Course Outline
 
-The course has six stages: a short setup check, four build modules, and a final Capstone.
+Each module teaches a transferable engineering skill first, then applies it with concrete tools (while noting common alternatives):
 
-- **Stage 0 — Setup** (`Node 22+`, `npm run doctor`): Check your runtime, built-in SQLite FTS5, installed packages, and Wrangler config.
-- **Module 1 — Safe Harness and Evals First** (`Pi`, `Promptfoo`): Separate read tools from write tools, pause rollbacks for human approval (`ToolPark`), fence untrusted log text, and measure multi-trial reliability (`npm run check -- 1`).
-- **Module 2 — Search and Cloudflare Traces** (`Durable Objects`, `SQLite FTS5`, `OTLP`): Add exact-match lexical search beside agent state, turn on the `otlp` binding, and run a 60-trial A/B benchmark (`npm run check -- 2`).
-- **Module 3 — Claude Traces and MCP Stitching** (`Claude Traces`, `MCP SEP-414`): Carry one W3C `traceparent` from your Worker through the Claude API into an MCP server, and fix double-counted token totals (`npm run check -- 3`).
-- **Module 4 — Traces to Evals in CI** (`Braintrust` or `Langfuse`, `GitHub Actions`): Replay three captured failure traces offline in under two seconds and wire OTLP export (`npm run check -- 4`).
-- **Capstone — Ship and Showcase** (`npm run broadcast`): Pass the full verification gate, write up what you learned, and generate a case study and interview notes in `showcase/`.
+- **Stage 0 — Setup:** Check Node 22+, built-in SQLite FTS5, installed packages, and Wrangler config (`npm run doctor`).
+- **Module 1 — Safe Harness Architecture and Eval-First Design:** Separate reads from writes, enforce approvals in code, fence untrusted output, and measure `pass@3` vs. `pass^3` (`npm run check -- 1`).
+  *Tools used:* Pi, Promptfoo · *Alternatives:* LangGraph, OpenAI/Anthropic Agent SDKs, Inspect AI, DeepEval.
+- **Module 2 — Stateful Execution, Exact Search, and Edge Tracing:** Co-locate BM25 lexical search beside hibernating state, compact context without losing IDs, and collect OTLP traces (`npm run check -- 2`).
+  *Tools used:* Cloudflare Durable Objects, SQLite FTS5, Cloudflare `otlp` / `cf sql` · *Alternatives:* Temporal, Restate, Postgres `tsvector`, Honeycomb, Grafana Tempo.
+- **Module 3 — Cross-Boundary Tracing, Token Accounting, and Tool Context:** Propagate W3C `traceparent` across HTTP and JSON-RPC tool servers, and deduplicate token and cache counts (`npm run check -- 3`).
+  *Tools used:* Claude Traces, MCP (`SEP-414`) · *Alternatives:* OpenInference / OpenLLMetry, Arize Phoenix, Helicone, Datadog.
+- **Module 4 — Production Traces to Automated CI Regression Tests:** Turn live trace failures into `< 2s` offline fixtures and wire backend-agnostic OTLP export (`npm run check -- 4`).
+  *Tools used:* Braintrust (or self-hosted Langfuse), GitHub Actions · *Alternatives:* LangSmith, W&B Weave, Confident AI, GitLab CI.
+- **Capstone — Verification, Case Study, and Technical Walkthrough:** Pass the full verification gate, write up what you learned, and generate `showcase/` notes (`npm run broadcast`).
 
 ---
 
