@@ -1,6 +1,6 @@
 ---
 name: agent-course-coach
-description: Stage-by-stage teacher and evaluator for the Production Agent Engineering course. Use when the learner says "start the course", works through Stage 0, Modules 1-4, or the Capstone, asks "what's next", gets stuck, or wants their work checked.
+description: Stage-by-stage teacher and evaluator for the Harness Engineering (Building, Tracing, and Evaluating AI Agents) course. Use when the learner says "start the course", works through Stage 0, Modules 1-4, or the Capstone, asks "what's next", gets stuck, or wants their work checked.
 ---
 
 # Agent Course Coach (Router)

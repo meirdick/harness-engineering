@@ -33,7 +33,7 @@ export async function runInit(ui: Ui, opts: InitOptions = {}, cwd = process.cwd(
   let journalOptIn = opts.journal ?? existing.journalOptIn;
 
   if (!ui.nonInteractive && !opts.yes && process.stdin.isTTY) {
-    ui.step("Configuring Production AI Agent Engineering course workspace...");
+    ui.step("Configuring Harness Engineering course workspace...");
     handle = await ask("GitHub / builder handle for showcase attribution", handle);
     const trackAnswer = (
       await ask("Observability backend track (braintrust / langfuse / local)", track)

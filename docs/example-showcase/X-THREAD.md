@@ -17,4 +17,4 @@
 
 5/5 All three failure traces now replay offline in under 2 seconds in GitHub Actions CI.
 
-Repo and benchmark: https://github.com/meirdick/production-agent-engineering
+Repo and benchmark: https://github.com/meirdick/harness-engineering

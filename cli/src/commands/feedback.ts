@@ -3,7 +3,7 @@ import { redact } from "../errors.js";
 import { readProgress } from "../state.js";
 import { ask, type Ui } from "../ui.js";
 
-const REPO = "meirdick/production-agent-engineering";
+const REPO = "meirdick/harness-engineering";
 const ISSUES_BASE = `https://github.com/${REPO}/issues/new`;
 
 export interface FeedbackOptions {

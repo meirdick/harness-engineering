@@ -25,7 +25,7 @@ function hasFlag(args: string[], flag: string): boolean {
 }
 
 function printHelp(): void {
-  process.stdout.write(`agent-course — Production AI Agent Engineering DX & Workbench
+  process.stdout.write(`agent-course — Harness Engineering: Building, Tracing, and Evaluating AI Agents
 
 Commands:
   init       Detect toolchain, collect opt-ins (.course/profile.json), scaffold .dev.vars

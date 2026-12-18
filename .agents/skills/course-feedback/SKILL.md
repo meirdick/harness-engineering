@@ -1,14 +1,14 @@
 ---
 name: course-feedback
-description: Helps learners report bugs, confusing instructions, broken commands, or course feedback directly to GitHub Issues on meirdick/production-agent-engineering. Use when the user says "report a bug", "give feedback", "open an issue", "this is broken", or "this step is confusing".
+description: Helps learners report bugs, confusing instructions, broken commands, or course feedback directly to GitHub Issues on meirdick/harness-engineering. Use when the user says "report a bug", "give feedback", "open an issue", "this is broken", or "this step is confusing".
 ---
 
 # Course Feedback and Bug Reporter
 
 Use this skill when a learner wants to report a bug, suggest an improvement, or flag a confusing step in the course.
 
-**Repository:** `meirdick/production-agent-engineering`  
-**Issues:** `https://github.com/meirdick/production-agent-engineering/issues`
+**Repository:** `meirdick/harness-engineering`  
+**Issues:** `https://github.com/meirdick/harness-engineering/issues`
 
 ---
 
@@ -49,11 +49,11 @@ Wait for their confirmation before creating the issue.
 1. Check `gh auth status`.
 2. If authenticated, file directly (`--label bug` for bugs, `--label enhancement` for feedback):
    ```bash
-   gh issue create --repo meirdick/production-agent-engineering --label "<bug|enhancement>" --title "<title>" --body "<body>"
+   gh issue create --repo meirdick/harness-engineering --label "<bug|enhancement>" --title "<title>" --body "<body>"
    ```
    Share the created issue URL with the learner.
 3. If `gh` is missing or not logged in, run:
    ```bash
    node bin/agent-course.mjs feedback --title "<title>" --stage "<stage>" --type "<bug|feedback>" --body "<body>"
    ```
-   Or give them a pre-filled `https://github.com/meirdick/production-agent-engineering/issues/new?title=...&body=...` link so they can submit in one click.
+   Or give them a pre-filled `https://github.com/meirdick/harness-engineering/issues/new?title=...&body=...` link so they can submit in one click.

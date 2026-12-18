@@ -25,7 +25,7 @@
       var next = current === 'dark' ? 'light' : 'dark';
       applyTheme(next);
       try {
-        localStorage.setItem('pae-theme', next);
+        localStorage.setItem('he-theme', next);
       } catch (e) {
         // Ignore storage restrictions
       }
@@ -194,7 +194,7 @@
         'Generate showcase/CASE-STUDY.md, X-THREAD.md, LINKEDIN-POST.md, and INTERVIEW-TALK-TRACK.md via npm run broadcast.',
         'Explain both a full agent turn lifecycle and one failure end to end (symptom → span → fix → regression test) against docs/RUBRIC.md.'
       ],
-      recap: 'You finish with a verified public GitHub repository, reproducible benchmark numbers, and strong high-level and low-level command of production agent engineering.',
+      recap: 'You finish with a verified public GitHub repository, reproducible benchmark numbers, and strong high-level and low-level command of harness engineering.',
       files: [
         'modules/05-capstone/LAB.md',
         'showcase/CASE-STUDY.md',

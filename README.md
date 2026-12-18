@@ -1,4 +1,6 @@
-# Production Agent Engineering
+# Harness Engineering
+
+**Building, Tracing, and Evaluating AI Agents**
 
 This is a practical, open-source course on building reliable AI agents. You work on a single incident-triage agent running on Cloudflare Durable Objects, add exact-match log search, connect OpenTelemetry traces across every service boundary, and turn real failures into automated CI tests.
 
@@ -60,7 +62,7 @@ If you hit a bug, broken command, or confusing explanation:
 
 - Run `npm run feedback` (or click **Report Issue** in `npm run ui`).
 - Ask your coding agent to report a bug or send course feedback (uses `.claude/skills/course-feedback/SKILL.md`).
-- Open an issue directly on [GitHub Issues](https://github.com/meirdick/production-agent-engineering/issues).
+- Open an issue directly on [GitHub Issues](https://github.com/meirdick/harness-engineering/issues).
 
 ---
 

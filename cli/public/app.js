@@ -1,4 +1,4 @@
-const REPO_ISSUES_URL = "https://github.com/meirdick/production-agent-engineering/issues/new";
+const REPO_ISSUES_URL = "https://github.com/meirdick/harness-engineering/issues/new";
 
 const STAGES = [
   {
@@ -1222,7 +1222,7 @@ function selectStage(stageId) {
 function initTheme() {
   const html = document.documentElement;
   const themeBtn = document.getElementById("btn-theme-toggle");
-  const saved = localStorage.getItem("pae-ui-theme");
+  const saved = localStorage.getItem("he-ui-theme");
   const initial = saved || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
   html.setAttribute("data-theme", initial);
   if (themeBtn) themeBtn.textContent = initial === "dark" ? "Light Theme" : "Dark Theme";
@@ -1265,7 +1265,7 @@ function wireGlobalEvents() {
     const html = document.documentElement;
     const next = html.getAttribute("data-theme") === "dark" ? "light" : "dark";
     html.setAttribute("data-theme", next);
-    localStorage.setItem("pae-ui-theme", next);
+    localStorage.setItem("he-ui-theme", next);
     themeBtn.textContent = next === "dark" ? "Light Theme" : "Dark Theme";
   });
 

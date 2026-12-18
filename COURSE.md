@@ -1,4 +1,4 @@
-# Production Agent Engineering
+# Harness Engineering: Building, Tracing, and Evaluating AI Agents
 
 **Time:** About 6 hours across 6 stages (Stage 0 + 4 modules + Capstone)  
 **How to read this:** Work one stage at a time. Each module covers the **high-level systems model** first (how harnesses, turns, compaction, tracing, and CI evals work across the industry), then goes **low-level into the code**, and ends with a hands-on lab where you see a check fail, build the fix, and verify the result.  
@@ -581,7 +581,7 @@ By the end of the Capstone, you will have:
 
 ### What you accomplished
 - A verified public repository with reproducible benchmark numbers and CI regression tests.
-- Clear high-level and low-level command of harness design, lexical retrieval, prefix-preserving compaction, end-to-end OTel/MCP tracing, deduplicated token accounting, and CI eval gating.
+- Clear high-level and low-level command of harness engineering: tool safety, lexical retrieval, prefix-preserving compaction, end-to-end OTel/MCP tracing, deduplicated token accounting, and CI eval gating.
 
 ---
 
@@ -589,4 +589,4 @@ By the end of the Capstone, you will have:
 
 Found a bug, broken command, or confusing step?
 - Run `npm run feedback` (or click **Report Issue** in `npm run ui`) to open a pre-filled GitHub issue.
-- Or open an issue directly at [github.com/meirdick/production-agent-engineering/issues](https://github.com/meirdick/production-agent-engineering/issues).
+- Or open an issue directly at [github.com/meirdick/harness-engineering/issues](https://github.com/meirdick/harness-engineering/issues).

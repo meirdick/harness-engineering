@@ -188,7 +188,7 @@ Why? 25KB ANSI stack traces hid root causes, triggered silent retry loops, and l
 
 5/5 Every failing trace now converts into an offline deterministic replay fixture gated in GitHub Actions + Braintrust/Promptfoo.
 
-Repo + full case study: github.com/${profile.handle}/production-agent-engineering
+Repo + full case study: github.com/${profile.handle}/harness-engineering
 `;
 
   const linkedInPost = `Most AI agent engineering interviews focus on systems reliability, not prompt phrasing. Over the past module sequence I built and benchmarked \`incident-triage-agent-harness\` on Cloudflare Durable Objects, Pi Durable extensions, OpenTelemetry (Cloudflare Agent Tracing + Claude Traces), Promptfoo, and Braintrust.

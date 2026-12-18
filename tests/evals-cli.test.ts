@@ -118,7 +118,7 @@ describe("Course CLI DX & Companion UI Server", () => {
       const homeRes = await fetch(base);
       expect(homeRes.status).toBe(200);
       const html = await homeRes.text();
-      expect(html).toContain("Production AI Agent Engineering");
+      expect(html).toContain("Harness Engineering");
 
       const statusRes = await fetch(`${base}/api/status`);
       expect(statusRes.status).toBe(200);

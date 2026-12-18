@@ -8,4 +8,4 @@ Three lessons from running 60 isolated trials per variant (20 tasks × 3 runs):
 
 3. Every production trace failure should become a fast CI test. All three captured failures (silent retry loop, zero-hit hallucination, and indirect prompt injection) now replay offline in under 2 seconds on every pull request.
 
-Full code, benchmark, and trace fixtures: https://github.com/meirdick/production-agent-engineering
+Full code, benchmark, and trace fixtures: https://github.com/meirdick/harness-engineering

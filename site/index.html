@@ -3,15 +3,15 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Production Agent Engineering — Hands-on Course</title>
-  <meta name="description" content="Open-source engineering course: build an incident-triage agent on Cloudflare Durable Objects, trace Worker → Claude API → MCP with OpenTelemetry, and turn failing traces into sub-2s CI tests.">
+  <title>Harness Engineering — Building, Tracing, and Evaluating AI Agents</title>
+  <meta name="description" content="Harness Engineering: Building, Tracing, and Evaluating AI Agents. Build an incident-triage agent on Cloudflare Durable Objects, trace Worker → Claude API → MCP with OpenTelemetry, and replay production failures in CI in under 2 seconds.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <script>
     (function () {
       try {
-        var saved = localStorage.getItem('pae-theme');
+        var saved = localStorage.getItem('he-theme');
         if (saved === 'dark' || saved === 'light') {
           document.documentElement.setAttribute('data-theme', saved);
         } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
@@ -27,9 +27,9 @@
 
   <header class="site-header" id="top">
     <div class="container header-inner">
-      <a class="brand" href="#top" aria-label="Production Agent Engineering home">
-        <span class="brand-mark" aria-hidden="true">PAE</span>
-        <span class="brand-text">Production Agent Engineering</span>
+      <a class="brand" href="#top" aria-label="Harness Engineering home">
+        <span class="brand-mark" aria-hidden="true">HE</span>
+        <span class="brand-text">Harness Engineering</span>
       </a>
 
       <nav class="site-nav" id="site-nav" aria-label="Primary">
@@ -44,7 +44,7 @@
       <div class="header-actions">
         <a
           class="btn btn-ghost btn-sm"
-          href="https://github.com/meirdick/production-agent-engineering/issues"
+          href="https://github.com/meirdick/harness-engineering/issues"
           target="_blank"
           rel="noopener noreferrer"
         >Issues</a>
@@ -80,7 +80,7 @@
         <div class="hero-copy">
           <div class="eyebrow">
             <span class="dot" aria-hidden="true"></span>
-            Open-source course · MIT License · Node 22+ · ~6 hours · No API keys required
+            Building, Tracing, and Evaluating AI Agents · MIT · Node 22+ · ~6 hours · No API keys required
           </div>
           <h1>Turn brittle LLM scripts into testable agent systems.</h1>
           <p class="hero-lead">
@@ -91,7 +91,7 @@
             <a class="btn btn-secondary" href="#inspector">Inspect Variant A vs. B</a>
             <a
               class="btn btn-ghost"
-              href="https://github.com/meirdick/production-agent-engineering"
+              href="https://github.com/meirdick/harness-engineering"
               target="_blank"
               rel="noopener noreferrer"
             >GitHub Repo ↗</a>
@@ -585,8 +585,8 @@
                 Copy commands
               </button>
             </div>
-            <pre class="terminal-pre"><code id="quickstart-code">git clone https://github.com/meirdick/production-agent-engineering.git
-cd production-agent-engineering
+            <pre class="terminal-pre"><code id="quickstart-code">git clone https://github.com/meirdick/harness-engineering.git
+cd harness-engineering
 npm install
 npm run init
 npm run doctor
@@ -601,15 +601,15 @@ npm run ui</code></pre>
   <footer class="site-footer">
     <div class="container footer-inner">
       <div class="footer-left">
-        <span class="brand-mark" aria-hidden="true">PAE</span>
+        <span class="brand-mark" aria-hidden="true">HE</span>
         <div>
-          <strong>Production Agent Engineering</strong>
-          <p>MIT Licensed · Built for Node 22+ &amp; Cloudflare Workers</p>
+          <strong>Harness Engineering</strong>
+          <p>Building, Tracing, and Evaluating AI Agents · MIT Licensed · Node 22+ &amp; Cloudflare Workers</p>
         </div>
       </div>
       <div class="footer-links">
-        <a href="https://github.com/meirdick/production-agent-engineering" target="_blank" rel="noopener noreferrer">Repository</a>
-        <a href="https://github.com/meirdick/production-agent-engineering/issues" target="_blank" rel="noopener noreferrer">Feedback &amp; Issues</a>
+        <a href="https://github.com/meirdick/harness-engineering" target="_blank" rel="noopener noreferrer">Repository</a>
+        <a href="https://github.com/meirdick/harness-engineering/issues" target="_blank" rel="noopener noreferrer">Feedback &amp; Issues</a>
         <a href="#curriculum">Curriculum</a>
         <a href="#benchmark">Benchmark</a>
         <a href="#quickstart">Quick Start</a>

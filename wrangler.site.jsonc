@@ -1,6 +1,6 @@
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
-  "name": "production-agent-engineering-site",
+  "name": "harness-engineering-site",
   "compatibility_date": "2026-12-17",
   "assets": {
     "directory": "./site",
