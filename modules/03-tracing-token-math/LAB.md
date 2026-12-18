@@ -40,5 +40,5 @@ npm run check -- 3
 
 Stuck? Run `npm run stuck -- 3` or compare against the reference branch:
 ```bash
-git diff solution -- modules/03-tracing-token-math/token-dedup.ts
+git diff solution-module-3 -- modules/03-tracing-token-math/token-dedup.ts
 ```

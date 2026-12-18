@@ -3,7 +3,7 @@
 **Skills:** Separating safe reads from unsafe writes, enforcing human approvals in code, fencing untrusted tool output, and measuring `pass@3` vs. `pass^3`.  
 **Tools used:** Pi (`@earendil-works/pi-durable`), Promptfoo *(Alternatives: LangGraph, OpenAI/Anthropic Agent SDKs, Inspect AI, DeepEval)*.  
 **Lab brief & file to edit:** `modules/01-safe-harness/LAB.md`, `modules/01-safe-harness/harness-guardrails.ts`.  
-**Reference answer (for hints only):** `git show solution:modules/01-safe-harness/harness-guardrails.ts`.
+**Reference answer (for hints only):** `git show solution-module-1:modules/01-safe-harness/harness-guardrails.ts`.
 
 ## Teaching Steps
 1. **Preview:** State the goal (enforce safety in harness code, not prompts) and point to `modules/01-safe-harness/LAB.md`.

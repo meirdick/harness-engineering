@@ -9,7 +9,11 @@ The course moves one stage at a time. You do not need paid API keys to run the c
 ## How This Repo Is Organized
 
 - **`main` branch (default):** The hands-on starter workspace. Each module lives in its own folder under `modules/` (`LAB.md` + starter TypeScript file with `TODO` stubs) so you see checks fail first, write the fix, and verify it passes.
-- **`solution` branch:** The completed reference implementation. Compare your work anytime with `git diff solution -- modules/01-safe-harness/`, or let your coding agent check `solution` to give progressive hints without spoiling the answer.
+- **Progressive solution branches:** Each module has its own cumulative solution branch so you can compare one module at a time—or start cleanly at any module without spoiling later ones:
+  - `solution-module-1` — Module 1 solved
+  - `solution-module-2` — Modules 1–2 solved
+  - `solution-module-3` — Modules 1–3 solved
+  - `solution-module-4` (and `solution`) — All 4 modules solved
 - **`showcase/`:** Empty until you run `npm run broadcast` in the Capstone (reference examples live in `docs/example-showcase/`).
 
 ---

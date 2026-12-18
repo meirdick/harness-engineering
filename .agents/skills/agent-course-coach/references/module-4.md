@@ -3,7 +3,7 @@
 **Skills:** Converting live trace failures into deterministic offline fixtures, gating PRs with evals, and keeping OTLP export backend-agnostic.  
 **Tools used:** Braintrust or self-hosted Langfuse, GitHub Actions *(Alternatives: LangSmith, W&B Weave, Confident AI, GitLab CI, Buildkite)*.  
 **Lab brief & file to edit:** `modules/04-traces-to-ci/LAB.md`, `modules/04-traces-to-ci/eval-metrics.ts`.  
-**Reference answer (for hints only):** `git show solution:modules/04-traces-to-ci/eval-metrics.ts`.
+**Reference answer (for hints only):** `git show solution-module-4:modules/04-traces-to-ci/eval-metrics.ts`.
 
 ## Teaching Steps
 1. **Preview:** State the goal (implement multi-trial eval metrics and replay 3 captured failure traces in CI) and point to `modules/04-traces-to-ci/LAB.md`.

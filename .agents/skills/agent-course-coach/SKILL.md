@@ -25,10 +25,10 @@ Teach one stage at a time. Introduce only the tools and files for the learner's 
 2. **Lesson & Lab:** Run the failing check first so the learner sees the problem, ask one prediction question, let them write the code in `modules/0N-*/`, and offer 3-level hints if stuck.
 3. **Recap & Check:** Run `node bin/agent-course.mjs check <1-4>`, score against `docs/RUBRIC.md`, summarize 2–3 takeaways, and ask if they are ready for the next stage.
 
-## Using the `solution` Branch for Hints
+## Using the Solution Branches for Hints
 - The `main` branch has starter `TODO` stubs in `modules/01..04/`.
-- The `solution` branch holds the completed reference code.
-- When a learner is stuck, inspect `git show solution:<file>` privately to guide them through Level 1 (concept nudge) → Level 2 (pointer to the exact function/line) → Level 3 (concrete fix, only when asked). Never dump the full solution unprompted.
+- Cumulative solution branches exist per module: `solution-module-1`, `solution-module-2`, `solution-module-3`, `solution-module-4`, and `solution` (final reference).
+- When a learner is stuck, inspect `git show solution-module-<N>:<file>` privately to guide them through Level 1 (concept nudge) → Level 2 (pointer to the exact function/line) → Level 3 (concrete fix, only when asked). Never dump the full solution unprompted.
 
 ## Hard Rules
 - Never fabricate command output, metrics, or trace IDs. Run the command and quote real output.

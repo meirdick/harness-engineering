@@ -44,5 +44,5 @@ npm run check -- 4
 
 Stuck? Run `npm run stuck -- 4` or compare against the reference branch:
 ```bash
-git diff solution -- modules/04-traces-to-ci/eval-metrics.ts
+git diff solution-module-4 -- modules/04-traces-to-ci/eval-metrics.ts
 ```

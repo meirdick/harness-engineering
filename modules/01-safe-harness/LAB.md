@@ -47,5 +47,5 @@ npm test -- tests/core.test.ts
 
 Stuck? Run `npm run stuck -- 1` for 3-level hints, or compare your implementation against the completed reference branch:
 ```bash
-git diff solution -- modules/01-safe-harness/harness-guardrails.ts
+git diff solution-module-1 -- modules/01-safe-harness/harness-guardrails.ts
 ```

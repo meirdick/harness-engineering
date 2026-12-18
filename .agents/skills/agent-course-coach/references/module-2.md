@@ -3,7 +3,7 @@
 **Skills:** Hibernation-safe state, exact lexical retrieval (BM25/FTS5), prefix-preserving compaction, and OTLP trace collection.  
 **Tools used:** Cloudflare Durable Objects, SQLite FTS5, Cloudflare `otlp` binding *(Alternatives: Temporal, Restate, Postgres `tsvector`, Honeycomb, Grafana Tempo)*.  
 **Lab brief & file to edit:** `modules/02-state-search-tracing/LAB.md`, `modules/02-state-search-tracing/lexical-retrieval.ts`.  
-**Reference answer (for hints only):** `git show solution:modules/02-state-search-tracing/lexical-retrieval.ts`.
+**Reference answer (for hints only):** `git show solution-module-2:modules/02-state-search-tracing/lexical-retrieval.ts`.
 
 ## Teaching Steps
 1. **Preview:** State the goal (fast exact-match search beside Durable Object state + edge OTLP tracing) and point to `modules/02-state-search-tracing/LAB.md`.

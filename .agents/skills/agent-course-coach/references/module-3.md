@@ -3,7 +3,7 @@
 **Skills:** Distinguishing client vs. server model spans, propagating W3C `traceparent` across HTTP and JSON-RPC tool servers, and deduplicating token/cache counts.  
 **Tools used:** Claude Traces (Anthropic SDK + API OTel), MCP `SEP-414` *(Alternatives: OpenInference / OpenLLMetry, Arize Phoenix, Helicone, Datadog LLM Observability)*.  
 **Lab brief & file to edit:** `modules/03-tracing-token-math/LAB.md`, `modules/03-tracing-token-math/token-dedup.ts`.  
-**Reference answer (for hints only):** `git show solution:modules/03-tracing-token-math/token-dedup.ts`.
+**Reference answer (for hints only):** `git show solution-module-3:modules/03-tracing-token-math/token-dedup.ts`.
 
 ## Teaching Steps
 1. **Preview:** State the goal (one trace across Worker → Claude API → MCP server, plus exact deduplicated token accounting) and point to `modules/03-tracing-token-math/LAB.md`.

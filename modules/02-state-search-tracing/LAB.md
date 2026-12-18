@@ -45,5 +45,5 @@ npm run check -- 2
 
 Stuck? Run `npm run stuck -- 2` or compare against the reference branch:
 ```bash
-git diff solution -- modules/02-state-search-tracing/lexical-retrieval.ts
+git diff solution-module-2 -- modules/02-state-search-tracing/lexical-retrieval.ts
 ```
