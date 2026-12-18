@@ -2,7 +2,7 @@
 
 **Building, Tracing, and Evaluating AI Agents**
 
-This is a practical, open-source course on building reliable AI agents. It treats every agent as three parts — **The Model** (stateless brain), **The Harness** (deterministic turn loop and safety gates), and **State & Environment** (SQLite memory, files, tools, and context) — and walks you through engineering the Harness and State & Environment on a single incident-triage agent running on Cloudflare Durable Objects, connecting OpenTelemetry traces across every seam, and turning real failures into automated CI tests.
+This is a practical, open-source course on building reliable AI agents. You work on a single incident-triage agent running on Cloudflare Durable Objects, add exact-match log search, connect OpenTelemetry traces across every service boundary, and turn real failures into automated CI tests.
 
 The course moves one stage at a time. You do not need paid API keys to run the core labs, tests, or benchmarks.
 
