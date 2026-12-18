@@ -1,35 +1,57 @@
 /**
- * TODO (Module 2): Escape raw user/model queries so SQLite FTS5 never throws syntax errors
- * on hyphens, colons, dots, or slashes (e.g. `req-9f81c2a` or `ERR_504_UPSTREAM_RESET`).
- *
- * Requirements:
- * - Split on whitespace, trim surrounding quotes, keep tokens containing `[a-zA-Z0-9_]`.
- * - Escape embedded double quotes (`""`) and wrap each token in double quotes.
- * - Join with `" OR "` when `operator === "OR"`, otherwise `" "`.
- *
- * See: modules/02-state-search-tracing/LAB.md
- * Compare reference: git show solution:modules/02-state-search-tracing/lexical-retrieval.ts
+ * Escape raw user/model queries so FTS5 never throws syntax errors on hyphens, colons, dots, or slashes.
  */
-export function sanitizeFtsQuery(rawQuery: string, _operator: "AND" | "OR" = "AND"): string {
-  // TODO: Quote each FTS5 token safely so punctuation does not trigger syntax errors.
-  return rawQuery.trim();
+export function sanitizeFtsQuery(rawQuery: string, operator: "AND" | "OR" = "AND"): string {
+  const tokens = rawQuery
+    .trim()
+    .split(/\s+/)
+    .map((t) => t.replace(/^["']+|["']+$/g, "").trim())
+    .filter((t) => t.length > 0 && /[a-zA-Z0-9_]/.test(t));
+
+  if (tokens.length === 0) return "";
+  const quoted = tokens.map((t) => `"${t.replaceAll('"', '""')}"`);
+  return operator === "OR" ? quoted.join(" OR ") : quoted.join(" ");
 }
 
 /**
- * TODO (Module 2): Extract the highest-signal intact line from a multi-line log message
- * so noisy 25 KB stack dumps never slice an error code or commit SHA in half.
- *
- * Requirements:
- * - Split `message` into trimmed non-empty lines.
- * - Score each line: +2 per matching query term (case-insensitive) and +1 if the line
- *   contains `ERR_*`, `ROOT_CAUSE`, `FATAL`, or `OOMKilled`.
- * - Return the best scoring line, or `fallbackSnippet` if no line scores above 0.
+ * Extract the highest-signal intact line from a multi-line log message so noisy 25 KB stack dumps
+ * never slice an error code or commit SHA in half.
  */
 export function extractBestMatchingExcerpt(
-  _message: string,
-  _rawQuery: string,
+  message: string,
+  rawQuery: string,
   fallbackSnippet: string,
 ): string {
-  // TODO: Score lines and return the highest-signal intact line.
-  return fallbackSnippet;
+  const lines = message
+    .split("\n")
+    .map((l) => l.trim())
+    .filter((l) => l.length > 0);
+  if (lines.length <= 1) {
+    return lines[0] ?? fallbackSnippet;
+  }
+
+  const terms = rawQuery
+    .toLowerCase()
+    .split(/\s+/)
+    .map((t) => t.replace(/^["']+|["']+$/g, "").trim())
+    .filter((t) => t.length > 1);
+
+  let bestLine = "";
+  let bestScore = -1;
+  for (const line of lines) {
+    const lower = line.toLowerCase();
+    let score = 0;
+    for (const term of terms) {
+      if (lower.includes(term)) score += 2;
+    }
+    if (/\b(ERR_[A-Z0-9_]+|ROOT_CAUSE|FATAL|OOMKilled)\b/.test(line)) {
+      score += 1;
+    }
+    if (score > bestScore) {
+      bestScore = score;
+      bestLine = line;
+    }
+  }
+
+  return bestLine && bestScore > 0 ? bestLine : fallbackSnippet;
 }
