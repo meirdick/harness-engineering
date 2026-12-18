@@ -24,6 +24,7 @@ export interface ModuleCheckRecord {
 export interface CourseProgress {
   updatedAt: string;
   modules: Partial<Record<"1" | "2" | "3" | "4", ModuleCheckRecord>>;
+  completedSteps?: Record<string, string>;
 }
 
 export interface JourneyMilestone {
@@ -58,16 +59,19 @@ function writeJson(filePath: string, value: unknown): void {
   writeFileSync(filePath, `${JSON.stringify(value, null, 2)}\n`, "utf8");
 }
 
+export function hasProfile(cwd = process.cwd()): boolean {
+  return existsSync(resolve(courseDir(cwd), "profile.json"));
+}
+
 export function readProfile(cwd = process.cwd()): CourseProfile {
   const existing = readJsonOrNull<CourseProfile>(resolve(courseDir(cwd), "profile.json"));
   if (existing) return existing;
-  const now = new Date().toISOString();
   return {
     handle: process.env.USER ?? "engineer",
     observabilityTrack: "braintrust",
     journalOptIn: true,
-    initializedAt: now,
-    updatedAt: now,
+    initializedAt: "",
+    updatedAt: "",
   };
 }
 
@@ -79,13 +83,35 @@ export function readProgress(cwd = process.cwd()): CourseProgress {
   const existing = readJsonOrNull<CourseProgress>(resolve(courseDir(cwd), "progress.json"));
   if (existing) return existing;
   return {
-    updatedAt: new Date().toISOString(),
+    updatedAt: "",
     modules: {},
   };
 }
 
 export function saveProgress(progress: CourseProgress, cwd = process.cwd()): void {
   writeJson(resolve(courseDir(cwd), "progress.json"), progress);
+}
+
+export function setStepCompleted(
+  stepId: string,
+  completed: boolean,
+  cwd = process.cwd(),
+): CourseProgress {
+  const progress = readProgress(cwd);
+  const steps = { ...(progress.completedSteps ?? {}) };
+  const now = new Date().toISOString();
+  if (completed) {
+    steps[stepId] = now;
+  } else {
+    delete steps[stepId];
+  }
+  const updated: CourseProgress = {
+    ...progress,
+    updatedAt: now,
+    completedSteps: steps,
+  };
+  saveProgress(updated, cwd);
+  return updated;
 }
 
 export function readJourney(cwd = process.cwd()): JourneyLog | null {

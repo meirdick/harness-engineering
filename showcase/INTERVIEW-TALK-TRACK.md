@@ -1,9 +1,9 @@
-# Staff/Senior Agent Engineer Interview Talk Track
+# Interview Notes: Incident Triage Agent Harness
 
-## 60-Second Architecture Pitch
-"I built a stateful incident-triage agent on Cloudflare Durable Objects using Pi's composable extension architecture. Instead of hardcoding brittle step pipelines, domain tools, wrapTool ACI sanitizers, and ToolPark human-approval gates plug into a per-instance registry backed by co-located SQLite FTS5."
+## Short Architecture Summary
+I built a stateful incident-triage agent on Cloudflare Durable Objects using Pi extensions. Domain tools, `wrapTool` output sanitizers, and `ToolPark` human-approval gates attach to a per-session registry backed by co-located SQLite FTS5.
 
-## Deep-Dive Question Hooks
-- **When asked about reliability under non-determinism:** "By switching to SQLite FTS5/BM25 and preserving the static system prefix, pass^3 jumped from 1.8% to 100.0% while tokens/success dropped 99% (82207 -> 787), keeping p95 latency at 190ms with 75.2% prompt cache hit rate. We grade environment SQLite end-states separately from transcript constraints and report both pass@k and pass^3."
-- **When asked about observability & cost control:** "Catching why Claude token dashboards doubled when both SDK CLIENT spans and claude-platform SERVER spans were active, then fixing FTS5 snippet() mid-line truncation on 25KB ANSI logs."
-- **When asked about safety & unhobbling frontier models:** "I assumed truncation plus a prompt rule would keep noisy stack logs from breaking tool calls; inspecting the trace showed middle-sliced stack dumps caused silent retry loops and let unescaped log text trigger unauthorized actions. Instead of hardcoding brittle step workflows, composing Pi extensions separated domain tools, wrapTool ACI hygiene, and ToolPark human approval signals so the Durable Object hibernates at zero cost while waiting for operators."
+## Key Talking Points
+- **Reliability across repeated runs:** Moving from raw log dumps to SQLite FTS5/BM25 and prefix-preserving compaction raised `pass^3` from 1.9% to 100.0% and cut tokens per success from 82,207 to 787 (with 75.2% cache hit rate and 190 ms p95 latency). We grade final SQLite/environment state independently of tool call order and report both `pass@3` and `pass^3`.
+- **Tracing and token accuracy:** Propagating W3C `traceparent` across Worker → Claude API → MCP (`params._meta`, SEP-414) kept one trace across all boundaries. Deduplicating `(traceId, spanId)` and ignoring SDK `CLIENT` spans when `claude-platform` `SERVER` spans exist fixed a 4× token overcount (`6,375` vs. `1,345`).
+- **Safety in code, not prompts:** Escaping closing `</untrusted_log_data>` tags inside `wrapTool` and gating mutations behind `replay: "unsafe"` + `ToolPark` signals blocked 100% of indirect prompt injections while letting the Durable Object hibernate at zero compute cost during approval waits.

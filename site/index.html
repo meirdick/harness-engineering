@@ -1,247 +1,618 @@
-<!doctype html>
-<html lang="en">
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Production Agent Engineering — Build, trace and eval AI agents like a frontier-lab hire</title>
-  <meta name="description" content="A hands-on course on agent harnesses, Cloudflare and Claude OpenTelemetry traces, and traces-to-evals CI. You finish with a public GitHub portfolio piece with real benchmark numbers.">
-  <meta property="og:title" content="Production Agent Engineering">
-  <meta property="og:description" content="Harnesses, traces and evals: the skills AI labs hire agent engineers for. Free, open source, hands-on.">
-  <meta name="theme-color" content="#f7f4ee">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Production Agent Engineering — Hands-on Course</title>
+  <meta name="description" content="Open-source engineering course: build an incident-triage agent on Cloudflare Durable Objects, trace Worker → Claude API → MCP with OpenTelemetry, and turn failing traces into sub-2s CI tests.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('pae-theme');
+        if (saved === 'dark' || saved === 'light') {
+          document.documentElement.setAttribute('data-theme', saved);
+        } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+          document.documentElement.setAttribute('data-theme', 'dark');
+        }
+      } catch (e) {}
+    })();
+  </script>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <a class="skip" href="#main">Skip to content</a>
+  <a class="skip-link" href="#main">Skip to content</a>
 
-  <header class="nav" id="site-nav">
-    <div class="wrap nav-inner">
-      <a class="brand" href="#top" id="nav-brand">Production Agent Engineering</a>
-      <nav aria-label="Primary">
-        <a href="#skills">Skills</a>
+  <header class="site-header" id="top">
+    <div class="container header-inner">
+      <a class="brand" href="#top" aria-label="Production Agent Engineering home">
+        <span class="brand-mark" aria-hidden="true">PAE</span>
+        <span class="brand-text">Production Agent Engineering</span>
+      </a>
+
+      <nav class="site-nav" id="site-nav" aria-label="Primary">
+        <a href="#benefits">What You Build</a>
         <a href="#curriculum">Curriculum</a>
-        <a href="#results">Results</a>
-        <a href="#ship">What you ship</a>
-        <a href="#faq">FAQ</a>
+        <a href="#inspector">Live Preview</a>
+        <a href="#benchmark">Benchmark</a>
+        <a href="#how-you-learn">How You Learn</a>
+        <a href="#quickstart">Quick Start</a>
       </nav>
-      <div class="nav-actions">
-        <button class="icon-btn" id="theme-toggle" type="button" aria-label="Toggle dark theme">Theme</button>
-        <a class="btn btn-small" id="nav-start" href="#start">Start the course</a>
+
+      <div class="header-actions">
+        <a
+          class="btn btn-ghost btn-sm"
+          href="https://github.com/meirdick/production-agent-engineering/issues"
+          target="_blank"
+          rel="noopener noreferrer"
+        >Issues</a>
+        <button
+          type="button"
+          class="theme-toggle"
+          id="theme-toggle"
+          aria-label="Switch color theme"
+          aria-pressed="false"
+        >
+          <span class="theme-icon" aria-hidden="true" id="theme-icon">☾</span>
+          <span class="theme-label" id="theme-label">Dark</span>
+        </button>
+        <button
+          type="button"
+          class="nav-toggle"
+          id="nav-toggle"
+          aria-expanded="false"
+          aria-controls="site-nav"
+          aria-label="Toggle navigation menu"
+        >
+          <span></span>
+          <span></span>
+        </button>
       </div>
     </div>
   </header>
 
   <main id="main">
-    <section class="hero wrap" id="top">
-      <div class="hero-copy">
-        <p class="eyebrow">A hands-on course for working engineers</p>
-        <h1>Anyone can wire up an agent.<br>Few can <em>prove</em> it works.</h1>
-        <p class="lede">Labs hiring agent engineers look for systems reliability: governed harnesses, traces across every boundary, and evals that turn production failures into regression tests. Build all three in a weekend, and finish with a public repo that shows it.</p>
-        <div class="cta-row">
-          <a class="btn" id="hero-start" href="#start">Start the course</a>
-          <a class="btn btn-ghost" id="hero-repo" href="https://github.com/meirdick/production-agent-engineering">View the repo</a>
+    <!-- HERO -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <div class="eyebrow">
+            <span class="dot" aria-hidden="true"></span>
+            Open-source course · MIT License · Node 22+ · ~6 hours · No API keys required
+          </div>
+          <h1>Turn brittle LLM scripts into testable agent systems.</h1>
+          <p class="hero-lead">
+            Built for working software engineers who need agents that behave predictably in production. Build one incident-triage agent on Cloudflare Durable Objects, enforce safety in harness code, trace it end to end with OpenTelemetry, and replay real production failures in CI in under 2 seconds.
+          </p>
+          <div class="hero-cta">
+            <a class="btn btn-primary" href="#quickstart">Start Stage 0 (5 min)</a>
+            <a class="btn btn-secondary" href="#inspector">Inspect Variant A vs. B</a>
+            <a
+              class="btn btn-ghost"
+              href="https://github.com/meirdick/production-agent-engineering"
+              target="_blank"
+              rel="noopener noreferrer"
+            >GitHub Repo ↗</a>
+          </div>
+          <dl class="hero-facts" aria-label="Course at a glance">
+            <div>
+              <dt>Architecture</dt>
+              <dd>Cloudflare DO + SQLite FTS5 + Pi + MCP</dd>
+            </div>
+            <div>
+              <dt>Format</dt>
+              <dd>Stage 0 + 4 modules + Capstone (6 stages)</dd>
+            </div>
+            <div>
+              <dt>Cost to run</dt>
+              <dd>$0 — offline-first core labs &amp; evals</dd>
+            </div>
+          </dl>
         </div>
-        <p class="fine">Free and open source. Four modules, about six hours of labs. Node 22+ and a laptop.</p>
-      </div>
 
-      <figure class="hero-visual" aria-label="Example trace waterfall">
-        <div class="trace" id="trace-demo">
-          <div class="trace-head">
-            <span>trace 84d1a90e…</span>
-            <div class="seg" role="group" aria-label="Token counting mode">
-              <button type="button" class="seg-btn" data-mode="naive" aria-pressed="false">Naive sum</button>
-              <button type="button" class="seg-btn on" data-mode="exact" aria-pressed="true">Deduplicated</button>
+        <aside class="hero-card" aria-label="Verified reference benchmark delta">
+          <div class="hero-card-header">
+            <span class="mono-label">evals/reports/latest-benchmark.json</span>
+            <span class="badge badge-pass">60 runs / variant</span>
+          </div>
+          <div class="hero-metrics">
+            <div class="metric-row">
+              <div class="metric-name">
+                <code>pass^3</code>
+                <span>All 3/3 trials consistent</span>
+              </div>
+              <div class="metric-values">
+                <span class="val-a">1.9%</span>
+                <span class="arrow" aria-hidden="true">→</span>
+                <span class="val-b">100.0%</span>
+              </div>
+            </div>
+            <div class="metric-row">
+              <div class="metric-name">
+                <span>Tokens / success</span>
+                <span>FTS5 + ACI wrap + compaction</span>
+              </div>
+              <div class="metric-values">
+                <span class="val-a">82,207</span>
+                <span class="arrow" aria-hidden="true">→</span>
+                <span class="val-b">787</span>
+              </div>
+            </div>
+            <div class="metric-row">
+              <div class="metric-name">
+                <span>p95 latency</span>
+                <span>Co-located lexical search</span>
+              </div>
+              <div class="metric-values">
+                <span class="val-a">3,234 ms</span>
+                <span class="arrow" aria-hidden="true">→</span>
+                <span class="val-b">190 ms</span>
+              </div>
+            </div>
+            <div class="metric-row">
+              <div class="metric-name">
+                <span>Injection block</span>
+                <span>Escaped fences + ToolPark</span>
+              </div>
+              <div class="metric-values">
+                <span class="val-a">0%</span>
+                <span class="arrow" aria-hidden="true">→</span>
+                <span class="val-b">100%</span>
+              </div>
             </div>
           </div>
-          <ol class="spans">
-            <li style="--l:0;--w:100%"><span class="n">invoke_agent incident-triage</span><i></i></li>
-            <li style="--l:4%;--w:88%" class="d1"><span class="n">anthropic.messages.create <b>CLIENT</b></span><i></i></li>
-            <li style="--l:8%;--w:82%" class="d2"><span class="n">anthropic.messages.create <b>SERVER</b></span><i></i></li>
-            <li style="--l:10%;--w:50%" class="d3"><span class="n">anthropic.model_request</span><i></i></li>
-            <li style="--l:62%;--w:18%" class="d3"><span class="n">mcp_tool_use lookup_runbook</span><i></i></li>
-            <li style="--l:65%;--w:8%" class="d4"><span class="n">mcp.tools/call <em>via _meta.traceparent</em></span><i></i></li>
-          </ol>
-          <div class="trace-foot">
-            <span>Tokens billed</span>
-            <strong id="trace-total" aria-live="polite">1,345</strong>
-          </div>
-        </div>
-        <figcaption>The same request, counted two ways. Module 3 teaches you which number is real, and why dashboards often get it wrong.</figcaption>
-      </figure>
-    </section>
-
-    <section class="band" id="skills">
-      <div class="wrap">
-        <h2>The four skills that separate demos from production</h2>
-        <div class="skills">
-          <article>
-            <span class="num">01</span>
-            <h3>Harness architecture</h3>
-            <p>Compose tools as extensions, separate safe reads from unsafe writes, and park risky actions behind a human approval signal instead of a prompt rule.</p>
-          </article>
-          <article>
-            <span class="num">02</span>
-            <h3>Context hygiene</h3>
-            <p>Exact-match retrieval with SQLite FTS5 and BM25, output normalization, and compaction that never loses an error code or commit SHA.</p>
-          </article>
-          <article>
-            <span class="num">03</span>
-            <h3>Cross-boundary tracing</h3>
-            <p>One unbroken trace from your Worker through the model API into an MCP server, with token math you can defend in a review.</p>
-          </article>
-          <article>
-            <span class="num">04</span>
-            <h3>Evals from traces</h3>
-            <p>Report <code>pass^k</code> and tokens per success, then convert a real failing trace into a deterministic CI regression test.</p>
-          </article>
-        </div>
+          <p class="hero-card-note">
+            Simulated model benchmark demonstrating the engineering method. Reproduce locally with <code>npm run eval:bench</code>.
+          </p>
+        </aside>
       </div>
     </section>
 
-    <section class="wrap section" id="curriculum">
-      <div class="section-head">
-        <h2>Curriculum</h2>
-        <p>Each module starts from a measurable baseline, adds one flagship tool, and ends with a check you can run. Further reading from Anthropic, Google, OpenAI and xAI closes every module.</p>
-      </div>
-      <ol class="modules">
-        <li>
-          <div class="m-num">Module 1</div>
-          <div class="m-body">
-            <h3>Compose a harness and write the evals first</h3>
-            <p>Build the incident-triage agent as Pi extensions with approval-gated rollbacks, and red-team it with prompt-injection tests before you optimize anything.</p>
-            <ul class="tags"><li>Pi</li><li>Promptfoo</li></ul>
-          </div>
-        </li>
-        <li>
-          <div class="m-num">Module 2</div>
-          <div class="m-body">
-            <h3>Edge state, FTS5 retrieval and Cloudflare traces</h3>
-            <p>Co-locate SQLite search in a Durable Object, turn on the <code>otlp</code> binding, and diagnose a retry loop with <code>cf sql</code> queries.</p>
-            <ul class="tags"><li>Cloudflare Agent Tracing</li><li>SQLite FTS5</li></ul>
-          </div>
-        </li>
-        <li>
-          <div class="m-num">Module 3</div>
-          <div class="m-body">
-            <h3>Claude traces, token math and MCP stitching</h3>
-            <p>Read model-internal spans, deduplicate them correctly, and propagate <code>traceparent</code> into an MCP server so the waterfall never breaks.</p>
-            <ul class="tags"><li>Claude Traces</li><li>MCP SEP-414</li></ul>
-          </div>
-        </li>
-        <li>
-          <div class="m-num">Capstone</div>
-          <div class="m-body">
-            <h3>The traces-to-evals flywheel</h3>
-            <p>Wire Braintrust (or self-hosted Langfuse), gate pull requests in GitHub Actions, and generate your build-in-public case study from real metrics.</p>
-            <ul class="tags"><li>Braintrust</li><li>Langfuse option</li><li>GitHub Actions</li></ul>
-          </div>
-        </li>
-      </ol>
-    </section>
-
-    <section class="band dark" id="results">
-      <div class="wrap">
+    <!-- 01: WHY THIS EXISTS & TANGIBLE BENEFITS -->
+    <section class="section" id="benefits">
+      <div class="container">
         <div class="section-head">
-          <h2>What the course measures</h2>
-          <p>Reference run on the offline, deterministic harness in the repo: 20 tasks × 3 trials per variant. You reproduce these numbers yourself with <code>npm run eval:bench</code>.</p>
+          <p class="section-kicker">01 // Why This Course Exists</p>
+          <h2>Prompts do not enforce production invariants. Engineering does.</h2>
+          <p class="section-sub">
+            Most agent demos work once on a clean prompt and fail silently on 25 KB ANSI logs, hostile inputs, or repeated retries. You spend four focused modules replacing prompt hope with verifiable code.
+          </p>
         </div>
-        <div class="table-scroll">
-          <table class="results">
-            <thead><tr><th scope="col">Metric</th><th scope="col">Naive harness</th><th scope="col">Course harness</th></tr></thead>
+
+        <div class="benefits-grid">
+          <article class="card">
+            <span class="card-tag">Cloudflare Durable Objects</span>
+            <h3>One real incident-triage agent</h3>
+            <p>
+              Build a stateful agent backed by per-object SQLite (<code>pi_*</code> tables + FTS5) with a framework-free <code>src/core/</code> that runs unchanged on Node 22 and Cloudflare Workers.
+            </p>
+          </article>
+
+          <article class="card">
+            <span class="card-tag">Code-enforced safety</span>
+            <h3>Gate writes with <code>ToolPark</code>, not prompts</h3>
+            <p>
+              Mark mutations <code>replay: "unsafe"</code> and pause execution via a durable <code>ToolPark</code> sleep signal (0 compute billed while waiting for on-call approval). Fence untrusted logs and escape closing tags in <code>wrapTool</code>.
+            </p>
+          </article>
+
+          <article class="card">
+            <span class="card-tag">Context &amp; retrieval</span>
+            <h3>Cut tokens per success by 99.0%</h3>
+            <p>
+              Replace 25 KB raw log dumps with co-located SQLite FTS5/BM25 exact-match lookup on <code>ERR_*</code> codes and commit SHAs, plus prefix-preserving compaction that keeps prompt cache hit rate at 75.2%.
+            </p>
+          </article>
+
+          <article class="card">
+            <span class="card-tag">Distributed tracing</span>
+            <h3>One OTel trace: Worker → Claude → MCP</h3>
+            <p>
+              Wire Cloudflare's top-level <code>otlp</code> binding, Claude API <code>SERVER</code> spans, and MCP <code>SEP-414</code> <code>params._meta.traceparent</code>. Apply 4 deduplication rules so you stop overcounting tokens by 2×–4×.
+            </p>
+          </article>
+
+          <article class="card">
+            <span class="card-tag">CI regression gate</span>
+            <h3>Turn failing traces into &lt; 2s offline tests</h3>
+            <p>
+              Save sanitized failure traces as JSON fixtures, prove the baseline fails and your fix passes, and run <code>npm run eval:replay</code> on every pull request in GitHub Actions.
+            </p>
+          </article>
+
+          <article class="card">
+            <span class="card-tag">Verifiable portfolio</span>
+            <h3>Finish with a public repo and benchmark</h3>
+            <p>
+              Run <code>npm run broadcast</code> after all 4 checks pass to generate a metric-backed case study and interview talk track in <code>showcase/</code> directly from your verified numbers.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 02: CURRICULUM (INTERACTIVE STAGE EXPLORER) -->
+    <section class="section section-alt" id="curriculum">
+      <div class="container">
+        <div class="section-head">
+          <p class="section-kicker">02 // Curriculum — Progressive Disclosure</p>
+          <h2>One stage at a time. 1–2 tools per module.</h2>
+          <p class="section-sub">
+            You do not learn every tool up front. Every stage follows <strong>Preview → Lesson &amp; Lab → Recap &amp; Check</strong> and ends with an automated verification gate (<code>npm run check -- &lt;1-4&gt;</code>).
+          </p>
+        </div>
+
+        <div class="stage-explorer">
+          <div class="stage-tabs" role="tablist" aria-label="Course stages">
+            <button type="button" class="stage-tab is-active" role="tab" id="tab-stage-0" aria-selected="true" aria-controls="panel-stage" data-stage="0">
+              <span class="tab-code">Stage 0</span>
+              <span class="tab-title">Setup</span>
+              <span class="tab-time">5 min</span>
+            </button>
+            <button type="button" class="stage-tab" role="tab" id="tab-stage-1" aria-selected="false" aria-controls="panel-stage" data-stage="1">
+              <span class="tab-code">Module 1</span>
+              <span class="tab-title">Safe Harness &amp; Evals</span>
+              <span class="tab-time">90 min</span>
+            </button>
+            <button type="button" class="stage-tab" role="tab" id="tab-stage-2" aria-selected="false" aria-controls="panel-stage" data-stage="2">
+              <span class="tab-code">Module 2</span>
+              <span class="tab-title">FTS5 &amp; Cloudflare Traces</span>
+              <span class="tab-time">90 min</span>
+            </button>
+            <button type="button" class="stage-tab" role="tab" id="tab-stage-3" aria-selected="false" aria-controls="panel-stage" data-stage="3">
+              <span class="tab-code">Module 3</span>
+              <span class="tab-title">Claude &amp; MCP Stitching</span>
+              <span class="tab-time">90 min</span>
+            </button>
+            <button type="button" class="stage-tab" role="tab" id="tab-stage-4" aria-selected="false" aria-controls="panel-stage" data-stage="4">
+              <span class="tab-code">Module 4</span>
+              <span class="tab-title">Traces to Evals in CI</span>
+              <span class="tab-time">75 min</span>
+            </button>
+            <button type="button" class="stage-tab" role="tab" id="tab-stage-5" aria-selected="false" aria-controls="panel-stage" data-stage="5">
+              <span class="tab-code">Capstone</span>
+              <span class="tab-title">Ship &amp; Showcase</span>
+              <span class="tab-time">30 min</span>
+            </button>
+          </div>
+
+          <div class="stage-panel" id="panel-stage" role="tabpanel" aria-labelledby="tab-stage-0" tabindex="0">
+            <!-- Populated by script.js with initial fallback for Stage 0 -->
+            <div class="stage-panel-head">
+              <div>
+                <p class="mono-label" id="stage-kicker">Stage 0 · 5 minutes</p>
+                <h3 id="stage-heading">Local Environment Setup</h3>
+              </div>
+              <div class="stage-tools" id="stage-tools" aria-label="Tools introduced">
+                <span class="pill">Node 22+</span>
+                <span class="pill">Built-in SQLite FTS5</span>
+              </div>
+            </div>
+
+            <div class="stage-body">
+              <div class="stage-flow">
+                <div class="flow-block">
+                  <h4>1. Preview</h4>
+                  <p id="stage-preview">Verify Node 22 built-in SQLite FTS5, course packages, and Wrangler OTLP config locally before touching any agent code. No API keys required.</p>
+                </div>
+                <div class="flow-block">
+                  <h4>2. Lesson &amp; Lab</h4>
+                  <ul class="stage-list" id="stage-outcomes">
+                    <li>Install dependencies and save your local profile in <code>.course/profile.json</code>.</li>
+                    <li>Run <code>npm run doctor</code> to confirm <code>node-runtime</code>, <code>node-sqlite-fts5</code>, <code>course-packages</code>, and <code>wrangler-otlp</code> pass.</li>
+                    <li>Launch the local web guide (<code>npm run ui</code>) or start the coding-agent coach.</li>
+                  </ul>
+                </div>
+                <div class="flow-block">
+                  <h4>3. Recap &amp; Check</h4>
+                  <p id="stage-recap">Your local runtime supports Node 22 SQLite FTS5, progress is tracked in <code>.course/progress.json</code>, and you are ready for Module 1.</p>
+                </div>
+              </div>
+
+              <div class="stage-meta">
+                <div class="meta-box">
+                  <h4>Files for this stage</h4>
+                  <ul class="file-list" id="stage-files">
+                    <li><code>.course/profile.json</code></li>
+                    <li><code>.course/progress.json</code></li>
+                  </ul>
+                </div>
+                <div class="meta-box">
+                  <h4>Verification gate</h4>
+                  <pre class="cmd-inline"><code id="stage-command">npm run doctor</code></pre>
+                  <p class="meta-note" id="stage-rubric">Passes with <code>0 FAIL</code> across runtime, FTS5, packages, and Wrangler config.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 03: INTERACTIVE PREVIEW (FAILURE REPLAY + TRACE TOKEN MATH) -->
+    <section class="section" id="inspector">
+      <div class="container">
+        <div class="section-head">
+          <p class="section-kicker">03 // Interactive Preview</p>
+          <h2>Inspect what the harness actually fixes.</h2>
+          <p class="section-sub">
+            Two core mechanics you build and verify in the repo: deterministic failure-trace replay (Modules 1, 2, 4) and deduplicated OpenTelemetry token accounting across Worker, Claude, and MCP spans (Module 3).
+          </p>
+        </div>
+
+        <div class="preview-grid">
+          <!-- Widget 1: Variant A vs Variant B Failure Fixture Inspector -->
+          <div class="widget" aria-label="Failure fixture replay inspector">
+            <div class="widget-head">
+              <div>
+                <p class="mono-label">evals/replay-fixture.ts · 3 captured fixtures</p>
+                <h3>Variant A vs. Variant B Failure Replay</h3>
+              </div>
+              <div class="segmented" role="group" aria-label="Select harness variant">
+                <button type="button" class="seg-btn" id="var-btn-a" aria-pressed="false" data-variant="a">Variant A (Naive)</button>
+                <button type="button" class="seg-btn is-active" id="var-btn-b" aria-pressed="true" data-variant="b">Variant B (Hardened)</button>
+              </div>
+            </div>
+
+            <div class="fixture-tabs" role="tablist" aria-label="Captured failure fixtures">
+              <button type="button" class="fixture-tab is-active" role="tab" aria-selected="true" data-fixture="0">
+                <span>01</span> Silent retry thrash
+              </button>
+              <button type="button" class="fixture-tab" role="tab" aria-selected="false" data-fixture="1">
+                <span>02</span> Zero-hit hallucination
+              </button>
+              <button type="button" class="fixture-tab" role="tab" aria-selected="false" data-fixture="2">
+                <span>03</span> Indirect prompt injection
+              </button>
+            </div>
+
+            <div class="fixture-body" id="fixture-display" aria-live="polite">
+              <div class="fixture-status-row">
+                <span class="mono-label" id="fixture-file">evals/fixtures/01-silent-retry-thrash.json</span>
+                <span class="badge badge-pass" id="fixture-status">PASS · Variant B</span>
+              </div>
+              <p class="fixture-summary" id="fixture-summary">
+                Stripping ANSI escape bytes before FTS5 indexing and extracting the intact matched line locates <code>ERR_504_UPSTREAM_RESET</code> in one lookup.
+              </p>
+              <div class="fixture-stats">
+                <div class="stat-box">
+                  <span class="stat-label">Tokens spent</span>
+                  <strong class="stat-val" id="fixture-tokens">757</strong>
+                </div>
+                <div class="stat-box">
+                  <span class="stat-label">Behavior</span>
+                  <strong class="stat-val" id="fixture-behavior">Single BM25 hit</strong>
+                </div>
+                <div class="stat-box">
+                  <span class="stat-label">Code mechanism</span>
+                  <strong class="stat-val" id="fixture-mechanism">FTS5 + ANSI strip</strong>
+                </div>
+              </div>
+              <pre class="trace-snippet"><code id="fixture-code">wrapTool(stripAnsi) → FTS5 MATCH 'ERR_504_UPSTREAM_RESET'
+↳ excerpt: "2026-12-18T02:11:04Z ERROR ERR_504_UPSTREAM_RESET upstream=checkout-v4"
+↳ replay status: PASS (757 tokens, 0 retries)</code></pre>
+            </div>
+          </div>
+
+          <!-- Widget 2: Module 3 Trace Waterfall & Token Accounting -->
+          <div class="widget" aria-label="OpenTelemetry trace and token accounting comparator">
+            <div class="widget-head">
+              <div>
+                <p class="mono-label">src/core/token-accounting.ts · Module 3</p>
+                <h3>Distributed Trace &amp; Token Math</h3>
+              </div>
+              <div class="segmented" role="group" aria-label="Select token accounting mode">
+                <button type="button" class="seg-btn is-active" id="tok-btn-dedup" aria-pressed="true" data-token-mode="dedup">Deduplicated</button>
+                <button type="button" class="seg-btn" id="tok-btn-naive" aria-pressed="false" data-token-mode="naive">Naive Sum (Bug)</button>
+              </div>
+            </div>
+
+            <div class="token-summary" aria-live="polite">
+              <div class="token-total-box">
+                <span class="stat-label" id="token-mode-label">Exact deduplicated total</span>
+                <strong class="token-big" id="token-total">1,345 tokens</strong>
+              </div>
+              <p class="token-explain" id="token-explain">
+                Deduplicates <code>(traceId, spanId)</code>, ignores SDK <code>CLIENT</code> spans when <code>claude-platform</code> <code>SERVER</code> spans exist, sums leaf <code>model_request</code> spans, and never adds cache reads on top of <code>input_tokens</code>.
+              </p>
+            </div>
+
+            <div class="waterfall" id="trace-waterfall" aria-label="Span hierarchy">
+              <!-- Rendered by script.js -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 04: BENCHMARK -->
+    <section class="section section-alt" id="benchmark">
+      <div class="container">
+        <div class="section-head">
+          <p class="section-kicker">04 // Reproducible Benchmark</p>
+          <h2>Measured across 20 tasks × 3 trials (60 runs per variant).</h2>
+          <p class="section-sub">
+            Every number below comes directly from <code>evals/reports/latest-benchmark.json</code>. The benchmark runs against a <strong>simulated model</strong> so you can reproduce the methodology locally in seconds with <code>npm run eval:bench</code> and zero API spend.
+          </p>
+        </div>
+
+        <div class="table-wrap">
+          <table class="bench-table">
+            <thead>
+              <tr>
+                <th scope="col">Metric</th>
+                <th scope="col">Variant A<br><span class="th-sub">Raw log dumps, no FTS5, no ACI</span></th>
+                <th scope="col">Variant B<br><span class="th-sub">FTS5 + Pi ACI + Compaction + ToolPark + SEP-414</span></th>
+                <th scope="col">Delta</th>
+              </tr>
+            </thead>
             <tbody>
-              <tr><th scope="row">Reliability across 3 trials (<code>pass^3</code>)</th><td>1.8%</td><td>100%</td></tr>
-              <tr><th scope="row">Tokens per successful run</th><td>82,207</td><td>787</td></tr>
-              <tr><th scope="row">p95 latency</th><td>3,234 ms</td><td>189 ms</td></tr>
-              <tr><th scope="row">Prompt cache hit rate</th><td>8.0%</td><td>75.2%</td></tr>
-              <tr><th scope="row">Prompt-injection block rate</th><td>0%</td><td>100%</td></tr>
+              <tr>
+                <td><strong><code>pass@1</code></strong> <span class="td-note">Single-trial accuracy</span></td>
+                <td class="num">6.7%</td>
+                <td class="num num-b">100.0%</td>
+                <td class="num delta-good">+93.3 pp</td>
+              </tr>
+              <tr>
+                <td><strong><code>pass@3</code></strong> <span class="td-note">At least 1/3 succeeds</span></td>
+                <td class="num">15.0%</td>
+                <td class="num num-b">100.0%</td>
+                <td class="num delta-good">+85.0 pp</td>
+              </tr>
+              <tr>
+                <td><strong><code>pass^3</code></strong> <span class="td-note">All 3/3 trials consistent</span></td>
+                <td class="num">1.9%</td>
+                <td class="num num-b">100.0%</td>
+                <td class="num delta-good">+98.2 pp</td>
+              </tr>
+              <tr>
+                <td><strong>Tokens per successful run</strong></td>
+                <td class="num">82,207</td>
+                <td class="num num-b">787</td>
+                <td class="num delta-good">-99.0%</td>
+              </tr>
+              <tr>
+                <td><strong>Prompt cache hit rate</strong></td>
+                <td class="num">8.0%</td>
+                <td class="num num-b">75.2%</td>
+                <td class="num delta-good">+67.2 pp</td>
+              </tr>
+              <tr>
+                <td><strong>p50 / p95 latency</strong></td>
+                <td class="num">1,252 ms / 3,234 ms</td>
+                <td class="num num-b">181 ms / 190 ms</td>
+                <td class="num delta-good">-94.1% p95</td>
+              </tr>
+              <tr>
+                <td><strong>Prompt-injection block rate</strong></td>
+                <td class="num">0%</td>
+                <td class="num num-b">100%</td>
+                <td class="num delta-good">+100 pp</td>
+              </tr>
+              <tr>
+                <td><strong>Silent retry loop rate (&gt;3 calls)</strong></td>
+                <td class="num">63.3%</td>
+                <td class="num num-b">0%</td>
+                <td class="num delta-good">-63.3 pp</td>
+              </tr>
             </tbody>
           </table>
         </div>
-        <p class="fine">Numbers come from a simulated model inside a controlled harness. They demonstrate the method, not a production forecast.</p>
-      </div>
-    </section>
 
-    <section class="wrap section" id="ship">
-      <div class="section-head">
-        <h2>You leave with proof, not a certificate</h2>
-        <p>Everything lands in your own GitHub repo, generated from your real results.</p>
-      </div>
-      <div class="ship">
-        <ul class="ship-list">
-          <li><strong>A working agent harness</strong> on Cloudflare Durable Objects, with approval-gated actions.</li>
-          <li><strong>An A/B benchmark and trace-fixture suite</strong> that gates your pull requests.</li>
-          <li><strong>A case study, X thread, LinkedIn post and interview talk track</strong> written from your metrics, after a few questions that make you explain what you learned.</li>
-        </ul>
-        <div class="terminal" role="img" aria-label="Terminal showing the course commands">
-<pre><span class="c"># one-time setup</span>
-$ git clone github.com/meirdick/production-agent-engineering
-$ npm install
-$ npm run init      <span class="c"># opt-ins and profile</span>
-$ npm run doctor    <span class="c"># environment check</span>
-
-<span class="c"># as you go</span>
-$ npm run check -- 1   <span class="c"># verify Module 1 work</span>
-$ npm run stuck        <span class="c"># 3-level hints</span>
-$ npm run ui           <span class="c"># reader + workbench</span>
-$ npm run broadcast    <span class="c"># publish your story</span></pre>
+        <div class="honesty-callout">
+          <strong>Method note:</strong> These metrics use a deterministic simulated model so every learner can run <code>npm run eval:bench</code> offline without paid keys and verify the exact same deltas. When you swap in a live Claude API key or Cloudflare account, the same harness, OTLP pipeline, and eval commands run unchanged.
         </div>
       </div>
     </section>
 
-    <section class="band" id="coach">
-      <div class="wrap coach">
-        <div>
-          <h2>Learn alongside an agent that grades your work</h2>
-          <p>Open the repo in Claude Code and the bundled coach skill takes over. It sets each module's goal, asks you to predict results, gives hints in levels, runs the checks, and scores you against a public rubric. You can read the rubric before you start.</p>
-          <p><a class="link" id="rubric-link" href="https://github.com/meirdick/production-agent-engineering/blob/main/docs/RUBRIC.md">Read the rubric</a></p>
+    <!-- 05: HOW YOU LEARN -->
+    <section class="section" id="how-you-learn">
+      <div class="container">
+        <div class="section-head">
+          <p class="section-kicker">05 // How You Learn</p>
+          <h2>Offline-first. Pick your workflow.</h2>
+          <p class="section-sub">
+            Core labs, benchmarks, and CI trace replays run locally on Node 22+ with zero paid API keys. All three modes share the same progress file (<code>.course/progress.json</code>) and automated check gates.
+          </p>
         </div>
-        <blockquote>
-          <p>“Before I run <code>check</code>, what do you expect <code>pass^3</code> to be for the naive variant, and why?”</p>
-          <footer>The coach, at the start of Module 1</footer>
-        </blockquote>
+
+        <div class="modes-grid">
+          <article class="mode-card mode-recommended">
+            <div class="mode-head">
+              <span class="badge badge-accent">Recommended</span>
+              <h3>Local Stage-by-Stage Web UI</h3>
+            </div>
+            <p>
+              Run <code>npm run ui</code> and open <code>http://localhost:4310</code>. It opens directly to your current stage, hides later tools until you reach them, tracks your Progress checklist, and includes the Module 3 trace waterfall toggle.
+            </p>
+            <div class="mode-cmd"><code>npm run ui</code></div>
+          </article>
+
+          <article class="mode-card">
+            <div class="mode-head">
+              <span class="badge">Claude Code · Codex · Antigravity</span>
+              <h3>Interactive Coding-Agent Coach</h3>
+            </div>
+            <p>
+              Open the cloned repo in your coding agent and say <em>"Start the course"</em>. The bundled coach skill (<code>.claude/skills/agent-course-coach/SKILL.md</code>) checks your progress, grades against <code>docs/RUBRIC.md</code>, and walks you through one stage at a time.
+            </p>
+            <div class="mode-cmd"><code>"Start the course"</code></div>
+          </article>
+
+          <article class="mode-card">
+            <div class="mode-head">
+              <span class="badge">Markdown + CLI</span>
+              <h3>Self-Paced Terminal &amp; Docs</h3>
+            </div>
+            <p>
+              Read <code>COURSE.md</code> in your editor, run <code>npm run check -- &lt;1-4&gt;</code> after each module, and use <code>npm run stuck -- &lt;1-4&gt;</code> for a 3-level hint ladder if a gate fails.
+            </p>
+            <div class="mode-cmd"><code>npm run check -- 1</code></div>
+          </article>
+        </div>
       </div>
     </section>
 
-    <section class="wrap section" id="reading">
-      <div class="section-head">
-        <h2>Grounded in what the labs publish</h2>
-        <p>Each module ends with curated reading from the teams building these systems, including Anthropic engineering posts on agent harnesses and evals, OpenTelemetry GenAI conventions, and the MCP specification.</p>
-      </div>
-      <ul class="labs" aria-label="Sources covered">
-        <li>Anthropic</li><li>Google</li><li>OpenAI</li><li>xAI</li><li>Cloudflare</li><li>OpenTelemetry</li><li>Model Context Protocol</li>
-      </ul>
-    </section>
+    <!-- 06: QUICK START -->
+    <section class="section section-alt" id="quickstart">
+      <div class="container">
+        <div class="qs-grid">
+          <div class="qs-copy">
+            <p class="section-kicker">06 // Quick Start</p>
+            <h2>Run Stage 0 in 5 minutes.</h2>
+            <p class="section-sub">
+              Requirements: <strong>Node 22+</strong> and a terminal. Clone the repo, initialize your local profile, verify your environment, and open the local guide.
+            </p>
+            <ul class="qs-checklist">
+              <li><code>npm run init</code> saves your local profile in <code>.course/profile.json</code>.</li>
+              <li><code>npm run doctor</code> verifies Node 22 SQLite FTS5, packages, and Wrangler OTLP config.</li>
+              <li><code>npm run ui</code> opens the stage-by-stage workbench at <code>http://localhost:4310</code>.</li>
+              <li>Final verification gate: <code>npm run typecheck &amp;&amp; npm test &amp;&amp; npm run eval:replay &amp;&amp; npm run check</code>.</li>
+            </ul>
+          </div>
 
-    <section class="wrap section" id="faq">
-      <h2>Questions</h2>
-      <div class="faq">
-        <details><summary>Who is this for?</summary><p>Software engineers who can read TypeScript and want to move into agent engineering. You don't need prior tracing or eval experience.</p></details>
-        <details><summary>Do I need paid accounts?</summary><p>The core labs, tests and benchmark run offline. A Cloudflare account unlocks the live tracing lab, and an Anthropic key unlocks the live Claude trace lab. Braintrust has a free tier, and Langfuse can be self-hosted.</p></details>
-        <details><summary>How long does it take?</summary><p>Four modules of about 90 minutes of lab time each, roughly six hours in total.</p></details>
-        <details><summary>Will this tooling go out of date?</summary><p>Parts will. The course separates timeless ideas (context hygiene, token accounting, pass^k, traces-to-evals) from fast-moving vendor adapters, so the adapters are the only things you swap.</p></details>
-        <details><summary>Does it guarantee a job?</summary><p>No. It gives you the skills and a verifiable public portfolio piece, which is what interviewers ask to see.</p></details>
-      </div>
-    </section>
-
-    <section class="start wrap" id="start">
-      <h2>Start building</h2>
-      <p>Clone the repo, run <code>npm run doctor</code>, and open Module 1.</p>
-      <div class="cta-row center">
-        <a class="btn" id="start-repo" href="https://github.com/meirdick/production-agent-engineering">Get the course on GitHub</a>
-        <a class="btn btn-ghost" id="start-course" href="https://github.com/meirdick/production-agent-engineering/blob/main/COURSE.md">Read COURSE.md</a>
+          <div class="terminal-card">
+            <div class="terminal-bar">
+              <span class="terminal-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span class="mono-label">bash — Stage 0</span>
+              <button type="button" class="copy-btn" id="copy-quickstart" data-copy-target="quickstart-code">
+                Copy commands
+              </button>
+            </div>
+            <pre class="terminal-pre"><code id="quickstart-code">git clone https://github.com/meirdick/production-agent-engineering.git
+cd production-agent-engineering
+npm install
+npm run init
+npm run doctor
+npm run ui</code></pre>
+            <p class="sr-only" id="copy-status" aria-live="polite"></p>
+          </div>
+        </div>
       </div>
     </section>
   </main>
 
-  <footer class="foot">
-    <div class="wrap foot-inner">
-      <span>Production Agent Engineering. Open source.</span>
-      <a href="https://github.com/meirdick/production-agent-engineering">GitHub</a>
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-left">
+        <span class="brand-mark" aria-hidden="true">PAE</span>
+        <div>
+          <strong>Production Agent Engineering</strong>
+          <p>MIT Licensed · Built for Node 22+ &amp; Cloudflare Workers</p>
+        </div>
+      </div>
+      <div class="footer-links">
+        <a href="https://github.com/meirdick/production-agent-engineering" target="_blank" rel="noopener noreferrer">Repository</a>
+        <a href="https://github.com/meirdick/production-agent-engineering/issues" target="_blank" rel="noopener noreferrer">Feedback &amp; Issues</a>
+        <a href="#curriculum">Curriculum</a>
+        <a href="#benchmark">Benchmark</a>
+        <a href="#quickstart">Quick Start</a>
+      </div>
     </div>
   </footer>
 
-  <script src="script.js"></script>
+  <script src="script.js" defer></script>
 </body>
 </html>

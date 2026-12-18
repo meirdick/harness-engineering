@@ -2,7 +2,7 @@ import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import type { AbBenchmarkReport } from "../../../evals/ab-benchmark.js";
-import { readJourney, readProfile, readProgress } from "../state.js";
+import { readJourney, readProfile, readProgress, setStepCompleted } from "../state.js";
 import { ask, type Ui } from "../ui.js";
 
 export interface ReflectionAnswers {
@@ -77,7 +77,7 @@ export async function runBroadcast(
   const defaults: ReflectionAnswers = {
     brokenAssumption:
       "I assumed truncation plus a prompt rule would keep noisy stack logs from breaking tool calls; inspecting the trace showed middle-sliced stack dumps caused silent retry loops and let unescaped log text trigger unauthorized actions.",
-    metricTradeoff: `By switching to SQLite FTS5/BM25 and preserving the static system prefix, ${metricHook}, keeping p95 latency at ${benchB?.p95LatencyMs ?? 189}ms with ${(benchB ? benchB.avgCacheHitRate * 100 : 75.2).toFixed(1)}% prompt cache hit rate.`,
+    metricTradeoff: `By switching to SQLite FTS5/BM25 and preserving the static system prefix, ${metricHook}, keeping p95 latency at ${benchB?.p95LatencyMs ?? 190}ms with ${(benchB ? benchB.avgCacheHitRate * 100 : 75.2).toFixed(1)}% prompt cache hit rate.`,
     harnessMentalModel:
       "Instead of hardcoding brittle step workflows, composing Pi extensions separated domain tools, wrapTool ACI hygiene, and ToolPark human approval signals so the Durable Object hibernates at zero cost while waiting for operators.",
     hardestBlocker:
@@ -116,7 +116,7 @@ export async function runBroadcast(
     }
 
     const q3 = await ask(
-      "3/4 How did composing Pi extensions (wrapTool, ToolPark, tool_search) change your agent harness mental model?",
+      "3/4 How did composing Pi extensions (defineTool, wrapTool, ToolPark) change your agent harness mental model?",
       defaults.harnessMentalModel,
     );
     const q4 = await ask(
@@ -137,7 +137,7 @@ export async function runBroadcast(
   const tokB = benchB?.tokensPerSuccess ?? 787;
   const cacheB = benchB ? `${(benchB.avgCacheHitRate * 100).toFixed(1)}%` : "75.2%";
   const p95A = benchA?.p95LatencyMs ?? 3234;
-  const p95B = benchB?.p95LatencyMs ?? 189;
+  const p95B = benchB?.p95LatencyMs ?? 190;
 
   const caseStudy = `# Build-in-Public Case Study: Production Incident Triage Agent Harness
 
@@ -229,6 +229,7 @@ Full architecture, A/B scorecard, and deterministic trace replay fixtures are do
   for (const [rel, content] of Object.entries(files)) {
     writeFileSync(resolve(cwd, rel), content, "utf8");
   }
+  setStepCompleted("m4-broadcast", true, cwd);
 
   const out: BroadcastArtifacts = {
     generatedAt: new Date().toISOString(),

@@ -1,22 +1,20 @@
-1/5 Most AI agent demos look great until you run 3 independent trials on noisy production logs.
+1/5 I built and benchmarked an incident-triage agent harness on Cloudflare Durable Objects and Pi across 60 trials per variant (20 tasks × 3 runs). Here is what showed up in the OpenTelemetry traces:
 
-I built & benchmarked a Cloudflare Durable Object + Pi harness for incident triage across 60 trials (20 balanced tasks × 3 runs). Here is what real OpenTelemetry traces exposed:
+2/5 Variant A (raw log dumps, no FTS5, no untrusted fences) scored 1.9% on pass^3 and burned 82,207 tokens per successful run.
 
-2/5 Variant A (raw log dumps, no FTS5, no untrusted fences) hit 1.8% on pass^3 and burned 82,207 tokens/success.
+25 KB ANSI stack traces hid error codes, triggered silent retry loops, and let log text hijack tool calls.
 
-Why? 25KB ANSI stack traces hid root causes, triggered silent retry loops, and let log strings hijack tool calls.
+3/5 Variant B added SQLite FTS5/BM25 beside Durable Object state, a Pi wrapTool() sanitizer with escaped <untrusted_log_data> fences, and prefix-preserving compaction:
+- pass^3: 1.9% -> 100.0%
+- tokens/success: 82,207 -> 787
+- p95 latency: 3,234 ms -> 190 ms
+- prompt cache hit rate: 75.2%
 
-3/5 Switching to Variant B — SQLite FTS5/BM25 + Pi wrapTool() ACI normalizer + <untrusted_log_data> isolation + prefix-safe compaction — pushed:
-• pass^3: 1.8% -> 100.0%
-• tokens/success: 82,207 -> 787
-• p95 latency: 3234ms -> 190ms
-• cache hit rate: 75.2%
+4/5 End-to-end trace stitching caught the remaining bugs:
+- Cloudflare top-level `otlp` binding + `cf sql` exposed retry loops across DO hibernations.
+- W3C `traceparent` via HTTP headers and MCP `params._meta` (SEP-414) linked Worker -> Claude API -> MCP runbook lookups.
+- Deduplicating `(traceId, spanId)` and ignoring SDK `CLIENT` spans when `claude-platform` `SERVER` spans exist fixed 4x token overcounting (6,375 -> 1,345).
 
-4/5 Full-stack trace stitching mattered most:
-• Cloudflare Agent Tracing (Dec 2026 `otlp` binding + `cf sql`) caught retry loops across DO hibernations
-• Claude OTel spans + SEP-414 `params._meta.traceparent` linked SDK -> claude-platform -> MCP DB calls
-• Deduplicating (trace_id, span_id) prevented a multi-x token double-count bug
+5/5 All three failure traces now replay offline in under 2 seconds in GitHub Actions CI.
 
-5/5 Every failing trace now converts into an offline deterministic replay fixture gated in GitHub Actions + Braintrust/Promptfoo.
-
-Repo + full case study: github.com/meirdick/production-agent-engineering
+Repo and benchmark: https://github.com/meirdick/production-agent-engineering

@@ -3,6 +3,7 @@ import { resolve } from "node:path";
 import { runBroadcast, type ReflectionAnswers } from "./commands/broadcast.js";
 import { runCheck } from "./commands/check.js";
 import { runDoctor } from "./commands/doctor.js";
+import { runFeedback } from "./commands/feedback.js";
 import { runInit } from "./commands/init.js";
 import { runStuck } from "./commands/stuck.js";
 import { toFailedLine } from "./errors.js";
@@ -31,7 +32,8 @@ Commands:
   check      Verify Module 1-4 workproducts ([1|2|3|4|all])
   stuck      Progressive Level 1/2/3 diagnostics ([topic|module] [--reveal])
   broadcast  Generate Build-in-Public Case Study, X Thread, LinkedIn & Interview Talk Track
-  ui         Launch the Editorial Course Reader & Companion Workbench (default port 4310)
+  feedback   Report a bug or course feedback to GitHub Issues ([--type bug|feedback] [--title "..."] [--submit])
+  ui         Launch the stage-by-stage Course Reader & Workbench (default port 4310)
 
 Global Flags:
   --json               Emit machine-readable JSON only to stdout
@@ -48,7 +50,7 @@ export async function runCli(rawArgs: string[], cwd = process.cwd()): Promise<nu
   const positional = rawArgs.filter(
     (arg, idx) =>
       !arg.startsWith("-") &&
-      !["--handle", "--track", "--port", "--answers-json"].includes(rawArgs[idx - 1] ?? ""),
+      !["--handle", "--track", "--port", "--answers-json", "--title", "--type", "--stage", "--body"].includes(rawArgs[idx - 1] ?? ""),
   );
   const cmd = positional[0] ?? "help";
 
@@ -90,8 +92,11 @@ export async function runCli(rawArgs: string[], cwd = process.cwd()): Promise<nu
 
     if (cmd === "check") {
       const sub = positional[1] ?? "all";
-      const valid = sub === "1" || sub === "2" || sub === "3" || sub === "4" || sub === "all" ? sub : "all";
-      const out = await runCheck(ui, valid, cwd);
+      if (sub !== "1" && sub !== "2" && sub !== "3" && sub !== "4" && sub !== "all") {
+        ui.warn(`Invalid module '${sub}'. Use 1, 2, 3, 4, or all.`);
+        return 1;
+      }
+      const out = await runCheck(ui, sub, cwd);
       return out.ok ? 0 : 1;
     }
 
@@ -108,6 +113,23 @@ export async function runCli(rawArgs: string[], cwd = process.cwd()): Promise<nu
         answers = JSON.parse(readFileSync(resolve(cwd, answersPath), "utf8")) as Partial<ReflectionAnswers>;
       }
       await runBroadcast(ui, { answers }, cwd);
+      return 0;
+    }
+
+    if (cmd === "feedback") {
+      const typeArg = getFlagValue(rawArgs, "--type");
+      const type = typeArg === "bug" || typeArg === "feedback" ? typeArg : undefined;
+      await runFeedback(
+        ui,
+        {
+          title: getFlagValue(rawArgs, "--title"),
+          type,
+          stage: getFlagValue(rawArgs, "--stage"),
+          body: getFlagValue(rawArgs, "--body"),
+          submit: hasFlag(rawArgs, "--submit"),
+        },
+        cwd,
+      );
       return 0;
     }
 

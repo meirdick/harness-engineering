@@ -1,6 +1,6 @@
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
-import { existsSync, readFileSync } from "node:fs";
-import { extname, resolve } from "node:path";
+import { existsSync, readFileSync, statSync } from "node:fs";
+import { extname, resolve, sep } from "node:path";
 import { runAbBenchmark } from "../../evals/ab-benchmark.js";
 import { runFixtureReplays } from "../../evals/replay-fixture.js";
 import { summarizeTraceTokens, type OtelSpanRecord } from "../../src/core/token-accounting.js";
@@ -10,10 +10,12 @@ import { runDoctor } from "./commands/doctor.js";
 import { runStuck } from "./commands/stuck.js";
 import {
   appendJourneyMilestone,
+  hasProfile,
   readJourney,
   readProfile,
   readProgress,
   saveProfile,
+  setStepCompleted,
   type ObservabilityTrack,
 } from "./state.js";
 import { makeUi } from "./ui.js";
@@ -197,6 +199,7 @@ export async function startUiServer(
           : null;
         return sendJson(res, 200, {
           profile: readProfile(cwd),
+          profileInitialized: hasProfile(cwd),
           progress: readProgress(cwd),
           journey: readJourney(cwd),
           benchmark,
@@ -217,7 +220,21 @@ export async function startUiServer(
 
       if (req.method === "POST" && pathname === "/api/doctor") {
         const report = await runDoctor(silentUi, cwd);
+        if (report.ok) {
+          setStepCompleted("s0-doctor", true, cwd);
+        }
         return sendJson(res, 200, report);
+      }
+
+      if (req.method === "POST" && pathname === "/api/progress/step") {
+        const body = await readBody(req);
+        const stepId = typeof body.stepId === "string" ? body.stepId.trim() : "";
+        if (!stepId) {
+          return sendJson(res, 400, { ok: false, error: "stepId is required" });
+        }
+        const completed = Boolean(body.completed);
+        const progress = setStepCompleted(stepId, completed, cwd);
+        return sendJson(res, 200, { ok: true, progress });
       }
 
       if (req.method === "POST" && pathname === "/api/check") {
@@ -233,11 +250,15 @@ export async function startUiServer(
 
       if (req.method === "POST" && pathname === "/api/bench") {
         const report = await runAbBenchmark({ trialsPerTask: 3, writeReport: true });
+        setStepCompleted("m2-bench", true, cwd);
         return sendJson(res, 200, report);
       }
 
       if (req.method === "POST" && pathname === "/api/replay") {
         const replay = await runFixtureReplays(resolve(cwd, "evals/fixtures"));
+        if (replay.allPassed) {
+          setStepCompleted("m4-replay", true, cwd);
+        }
         return sendJson(res, 200, replay);
       }
 
@@ -288,13 +309,15 @@ export async function startUiServer(
         const body = await readBody(req);
         const answers = (body.answers as Partial<ReflectionAnswers> | undefined) ?? undefined;
         const out = await runBroadcast(silentUi, { answers }, cwd);
+        setStepCompleted("m4-broadcast", true, cwd);
         return sendJson(res, 200, out);
       }
 
       // Static files
       const rel = pathname === "/" ? "index.html" : pathname.replace(/^\/+/, "");
       const filePath = resolve(publicDir, rel);
-      if (!filePath.startsWith(publicDir) || !existsSync(filePath)) {
+      const insidePublic = filePath === publicDir || filePath.startsWith(`${publicDir}${sep}`);
+      if (!insidePublic || !existsSync(filePath) || !statSync(filePath).isFile()) {
         res.writeHead(404, { "content-type": "text/plain; charset=utf-8" });
         res.end("Not Found");
         return;

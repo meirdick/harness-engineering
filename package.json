@@ -16,6 +16,7 @@
     "check": "node bin/agent-course.mjs check",
     "stuck": "node bin/agent-course.mjs stuck",
     "broadcast": "node bin/agent-course.mjs broadcast",
+    "feedback": "node bin/agent-course.mjs feedback",
     "ui": "node bin/agent-course.mjs ui",
     "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.worker.json --noEmit",
     "test": "vitest run",

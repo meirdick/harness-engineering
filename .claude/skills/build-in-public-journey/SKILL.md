@@ -1,24 +1,27 @@
 ---
 name: build-in-public-journey
-description: Guides the learner through an authentic, metric-backed Build-in-Public reflection interview using real git history, .course/progress.json, .course/journey.json, and evals/reports/latest-benchmark.json, producing GitHub, X, LinkedIn, and interview artifacts in showcase/.
+description: Guides the learner through a short, metric-backed reflection interview using real git history, .course/progress.json, .course/journey.json, and evals/reports/latest-benchmark.json, writing case study and interview notes in showcase/.
 ---
 
-# Build-in-Public Journey Skill
+# Capstone Showcase Writer
 
-Use this skill whenever the learner finishes a module milestone or completes the course and wants to turn their actual work into authentic public writing or interview prep.
+Use this skill during the **Capstone** (or after finishing a module) when the learner wants to turn their actual work into a case study, social posts, or interview notes.
 
-## Grounding Rules (Never Fabricate Metrics)
-1. **Inspect Real Receipts First:** Read:
+## Steps
+
+1. **Read Real Project Data First (Never Invent Metrics):**
    - `.course/profile.json` (handle, observability track, `journalOptIn`)
-   - `.course/progress.json` & `.course/journey.json` (verified module checks & timestamps)
+   - `.course/progress.json` and `.course/journey.json` (verified module checks and timestamps)
    - `evals/reports/latest-benchmark.json` (measured `pass@1`, `pass^3`, `tokensPerSuccess`, `avgCacheHitRate`, `p95LatencyMs`)
-   - `git log -n 10 --oneline` (actual commit progression)
-2. **Socratic Interview (4 Questions, 1 Follow-Up Prod Max):**
-   Ask the learner:
-   - Which mental model or assumption broke when inspecting real Cloudflare/Claude trace waterfalls?
-   - How they explain the engineering trade-off behind their actual benchmark delta (`pass^3`, tokens/success, cache hit rate).
-   - How composing Pi extensions (`wrapTool`, `ToolPark`, `tool_search`) changed how they structure agent harnesses.
-   - What single subtle bug (token 2× counting, FTS5 `DQS=0` / `snippet()`, SEP-414 `_meta.traceparent`, `undici` duplicate headers) taught them the deepest lesson.
-   If an answer is brief (`< 8` words) or generic, gently prod once with a specific metric from their run (e.g., *"Your benchmark showed tokens/success dropped 99% — what change drove most of that?"*).
-3. **Generate Showcase Artifacts (`npm run broadcast`):**
-   Write `showcase/CASE-STUDY.md`, `showcase/X-THREAD.md`, `showcase/LINKEDIN-POST.md`, and `showcase/INTERVIEW-TALK-TRACK.md` in crisp, cliché-free technical prose backed by exact numbers.
+   - `git log -n 10 --oneline` (actual commits)
+
+2. **Ask 4 Short Reflection Questions (At Most 1 Follow-Up Per Question):**
+   - Which assumption broke once you inspected the Cloudflare or Claude trace waterfall?
+   - How do you explain the trade-off behind your actual benchmark delta (`pass^3`, tokens per success, cache hit rate)?
+   - How did composing Pi extensions (`defineTool`, `wrapTool`, `ToolPark`) change how you structure agent harnesses?
+   - Which bug (token double-counting, FTS5 `DQS=0` / `snippet()`, SEP-414 `_meta.traceparent`, or `undici` duplicate headers) taught you the most?
+
+   If an answer is vague or shorter than 8 words, ask one concrete follow-up tied to a real metric from their run (for example, *"Your benchmark cut tokens per success by 99% — which change drove most of that?"*).
+
+3. **Generate `showcase/` Files (`npm run broadcast`):**
+   Write `showcase/CASE-STUDY.md`, `showcase/X-THREAD.md`, `showcase/LINKEDIN-POST.md`, and `showcase/INTERVIEW-TALK-TRACK.md` in plain, direct technical prose backed by exact numbers.

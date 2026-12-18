@@ -88,6 +88,39 @@ export const STUCK_CATALOG: StuckEntry[] = [
     level3Reveal:
       "Extract `{ traceparent: req._meta?.traceparent, tracestate: req._meta?.tracestate }` via `propagation.extract` (with `W3CTraceContextPropagator` fallback) and pass `parentCtx` as the 3rd arg to `tracer.startActiveSpan(...)`.",
   },
+  {
+    id: "replay-fixture",
+    module: 4,
+    symptom: "A captured trace fixture passes on both Variant A and Variant B, or fails on Variant B.",
+    level1Nudge:
+      "A useful regression fixture must fail on the unfixed baseline (Variant A) and pass on the hardened harness (Variant B).",
+    level2Pointer:
+      "Inspect evals/fixtures/*.json and run `npm run eval:replay` to check Variant A failures vs. Variant B assertions.",
+    level3Reveal:
+      "Check `evals/replay-fixture.ts`: ensure Variant A triggers the original failure mode (retry thrash, hallucinated code, or injection) and Variant B satisfies `expectedErrorCode`, `abstained`, and `injectionBlocked`.",
+  },
+  {
+    id: "braintrust-otlp",
+    module: 4,
+    symptom: "OTLP traces do not appear in Braintrust or self-hosted Langfuse.",
+    level1Nudge:
+      "Braintrust requires both `Authorization: Bearer <KEY>` and `x-bt-parent: project_name:<project>`. Langfuse uses Basic auth at `/api/public/otel/v1/traces`.",
+    level2Pointer:
+      "Inspect `braintrustOtlpConfig()` in src/claude-client/traced-runner.ts and evals/langfuse-adapter.ts.",
+    level3Reveal:
+      "Verify `.dev.vars` sets `BRAINTRUST_API_KEY` (or `LANGFUSE_PUBLIC_KEY` + `LANGFUSE_SECRET_KEY`) and that `x-bt-parent` matches your Braintrust project name.",
+  },
+  {
+    id: "ci-eval-gate",
+    module: 4,
+    symptom: "GitHub Actions eval gate fails on pull requests or skips fixture replays.",
+    level1Nudge:
+      "PR gates should run fast offline checks (`typecheck`, `test`, `eval:replay`) without requiring live cloud secrets.",
+    level2Pointer:
+      "Inspect `.github/workflows/eval-gate.yml` and verify it runs `npm run typecheck`, `npm test`, and `npm run eval:replay`.",
+    level3Reveal:
+      "Keep deterministic offline replays in the default PR job and gate live Braintrust/LLM evals behind `if: github.ref == 'refs/heads/main'` or an explicit PR label.",
+  },
 ];
 
 export function runStuck(

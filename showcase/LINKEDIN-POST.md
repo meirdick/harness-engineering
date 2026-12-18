@@ -1,13 +1,11 @@
-Most AI agent engineering interviews focus on systems reliability, not prompt phrasing. Over the past module sequence I built and benchmarked `incident-triage-agent-harness` on Cloudflare Durable Objects, Pi Durable extensions, OpenTelemetry (Cloudflare Agent Tracing + Claude Traces), Promptfoo, and Braintrust.
+I built and benchmarked an incident-triage agent harness on Cloudflare Durable Objects, Pi extensions, OpenTelemetry (Cloudflare + Claude Traces + MCP SEP-414), Promptfoo, and Braintrust.
 
-Three concrete engineering lessons backed by numbers (20 tasks × 3 trials = 60 runs/variant):
+Three lessons from running 60 isolated trials per variant (20 tasks × 3 runs):
 
-1) Context hygiene beats brute-force windows: Moving from raw log dumps to co-located SQLite FTS5 + BM25 lexical retrieval and a wrapTool() ACI normalizer improved 3-trial consistency (pass^3) from 1.8% to 100.0% while cutting tokens per success from 82,207 to 787 and keeping prompt cache hit rate at 75.2%.
+1. Exact search and clean tool output beat huge context windows. Replacing raw 25 KB ANSI log dumps with co-located SQLite FTS5/BM25 search and a `wrapTool()` sanitizer moved 3-trial consistency (`pass^3`) from 1.9% to 100.0%, cut tokens per successful run from 82,207 to 787, and kept prompt cache hit rate at 75.2%.
 
-2) Observability across boundaries requires W3C traceparent discipline: Propagating trace context via HTTP headers into Claude's API and via JSON-RPC params._meta (MCP SEP-414) into our runbook server kept one unbroken waterfall — and enforcing (trace_id, span_id) + leaf-span deduplication prevented multi-x token double-counting.
+2. End-to-end traces need strict propagation and deduplication. Carrying W3C `traceparent` across HTTP into the Claude API and via JSON-RPC `params._meta` (MCP SEP-414) into the runbook server kept everything in one trace. Deduplicating `(traceId, spanId)` and summing only leaf `anthropic.model_request` spans prevented a 4x token overcount bug.
 
-3) Every production trace failure belongs in CI: Catching why Claude token dashboards doubled when both SDK CLIENT spans and claude-platform SERVER spans were active, then fixing FTS5 snippet() mid-line truncation on 25KB ANSI logs.
+3. Every production trace failure should become a fast CI test. All three captured failures (silent retry loop, zero-hit hallucination, and indirect prompt injection) now replay offline in under 2 seconds on every pull request.
 
-I assumed truncation plus a prompt rule would keep noisy stack logs from breaking tool calls; inspecting the trace showed middle-sliced stack dumps caused silent retry loops and let unescaped log text trigger unauthorized actions.
-
-Full architecture, A/B scorecard, and deterministic trace replay fixtures are documented in the repo.
+Full code, benchmark, and trace fixtures: https://github.com/meirdick/production-agent-engineering

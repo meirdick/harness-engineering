@@ -3,6 +3,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { createNodeSqliteAdapter } from "../../../src/core/node-sqlite.js";
 import { searchLogsBM25, seedIncidentCorpus } from "../../../src/core/fts-index.js";
+import { setStepCompleted } from "../state.js";
 import { table, type Ui } from "../ui.js";
 
 export type DoctorStatus = "PASS" | "FAIL" | "WARN" | "SKIP" | "INFO";
@@ -154,20 +155,24 @@ export async function runDoctor(ui: Ui, cwd = process.cwd()): Promise<DoctorRepo
   }
 
   // 5. Optional live API keys (never print values; offline labs remain 100% runnable)
-  const presentKeys = [
+  const allLiveKeys = [
     "ANTHROPIC_API_KEY",
     "CLOUDFLARE_API_TOKEN",
     "BRAINTRUST_API_KEY",
     "LANGFUSE_PUBLIC_KEY",
-  ].filter((k) => Boolean(process.env[k]));
+  ];
+  const presentKeys = allLiveKeys.filter((k) => Boolean(process.env[k]));
+  const missingKeys = allLiveKeys.filter((k) => !process.env[k]);
+  const hasCoreLiveKeys =
+    Boolean(process.env.ANTHROPIC_API_KEY) && Boolean(process.env.CLOUDFLARE_API_TOKEN);
   checks.push({
     name: "live-api-keys",
-    status: presentKeys.length > 0 ? "PASS" : "INFO",
+    status: hasCoreLiveKeys ? "PASS" : "INFO",
     detail:
       presentKeys.length > 0
-        ? `Configured env keys: ${presentKeys.join(", ")}`
+        ? `Set: ${presentKeys.join(", ")} | Missing: ${missingKeys.length > 0 ? missingKeys.join(", ") : "none"} (offline labs run without them)`
         : "No live cloud API keys set in env (all offline labs, FTS5, Pi MemoryStorage & fixture replays run offline)",
-    fix: "Copy .dev.vars.example to .dev.vars when deploying to Cloudflare or running live Braintrust/Claude calls",
+    fix: "Copy .dev.vars.example to .dev.vars and set missing keys when running live Cloudflare, Claude, or Braintrust/Langfuse labs",
   });
 
   // 6. Git & GitHub CLI
@@ -199,6 +204,10 @@ export async function runDoctor(ui: Ui, cwd = process.cwd()): Promise<DoctorRepo
     summary,
     checks,
   };
+
+  if (report.ok) {
+    setStepCompleted("s0-doctor", true, cwd);
+  }
 
   if (ui.json) {
     ui.result(report);

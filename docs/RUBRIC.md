@@ -1,23 +1,26 @@
 # Evaluation Rubric
 
-Score each criterion **Met / Partial / Missing** with one line of evidence (file path, command output, or trace id).
-Automated gate: `node bin/agent-course.mjs check <module>`. The rubric adds the judgment the gate can't.
+Score each criterion **Met**, **Partial**, or **Missing** with one line of evidence (a file path, command output, or trace ID).
 
-## Module 1: Pi harness + eval-first
-- Met: tools are Pi extensions (`defineTool`, `wrapTool`), mutations are `replay: "unsafe"` and parked via `ToolPark`; baseline pass rate recorded *before* optimization; untrusted log text is fenced and tag-breakout escaped.
-- Anti-patterns: one giant prompt with inline tool code; evals written after the fix; approval handled by a prompt instruction instead of a signal.
+Run `node bin/agent-course.mjs check <1-4>` for the automated checks. This rubric covers the engineering judgment the automated checks cannot measure.
 
-## Module 2: Cloudflare tracing + FTS5
-- Met: `otlp` binding in `wrangler.jsonc`; FTS5/BM25 retrieval returns the root-cause line intact; a retry loop or zero-hit hallucination is explained by a specific span/query.
-- Anti-patterns: tracing enabled but never queried; raw snippets cut mid-line; user text passed to FTS5 unsanitized.
+---
 
-## Module 3: Claude traces + MCP
-- Met: token totals deduplicate `(traceId, spanId)`, ignore SDK CLIENT spans when `claude-platform` spans exist, and never add cache tokens on top of input tokens; MCP spans nest under the tool-use span via `_meta.traceparent`.
-- Anti-patterns: summing every span; logging prompt content in production without a decision.
+## Module 1: Safe Harness and Evals First
+- **Met:** Tools are Pi extensions (`defineTool`, `wrapTool`). Mutations use `replay: "unsafe"` and pause via `ToolPark`. The unoptimized baseline pass rate is recorded before making fixes. Untrusted log text is fenced and closing tags are escaped.
+- **Not met if:** Tool code lives inside one giant prompt, evals are added after the fix, or approval is enforced by prompt text instead of a signal.
 
-## Module 4: Traces-to-evals capstone
-- Met: a real failing trace became a fixture that fails on Variant A and passes on B; CI gate runs the replay; Braintrust or Langfuse wired; metrics include `pass^k` and tokens/success, not only pass rate.
-- Anti-patterns: only `pass@k`; fixtures that pass on both variants; headline numbers with no reproduction command.
+## Module 2: Durable Object State, FTS5 Search, and Cloudflare Traces
+- **Met:** Top-level `otlp` binding is configured in `wrangler.jsonc`. FTS5/BM25 returns the root-cause line intact. A retry loop or zero-hit hallucination is traced to a specific span or query.
+- **Not met if:** Tracing is enabled but never queried, raw snippets cut error codes mid-line, or user text is passed to FTS5 unsanitized.
 
-## Interview-ready
-All Module 4 criteria Met, `showcase/` generated from real metrics, and the learner can explain one failure end to end (symptom → span → fix → regression test) without notes.
+## Module 3: Claude Traces, Token Math, and MCP Stitching
+- **Met:** Token totals deduplicate `(traceId, spanId)`, ignore SDK `CLIENT` spans when `claude-platform` spans exist, and never add cache tokens on top of input tokens. MCP spans nest under the tool-use span via `_meta.traceparent`.
+- **Not met if:** Every span is summed naively, or prompt content is logged in production without a privacy decision.
+
+## Module 4: Traces to Evals in CI
+- **Met:** Real failing traces became fixtures that fail on Variant A and pass on Variant B. CI runs the replay on every PR. Braintrust or Langfuse is wired. Metrics include `pass^k` and tokens per success, not just pass rate.
+- **Not met if:** Only `pass@k` is reported, fixtures pass on both variants, or headline numbers have no reproduction command.
+
+## Capstone: Ship and Showcase
+All Module 1–4 criteria are **Met**, the full verification gate passes, `showcase/` is generated from real metrics, and the learner can explain one failure end to end (symptom → span → fix → regression test) without notes.

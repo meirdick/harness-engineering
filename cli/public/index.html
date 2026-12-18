@@ -3,109 +3,147 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Production AI Agent Engineering — Course Reader &amp; Workbench</title>
-  <meta name="description" content="Interactive editorial course reader, OTel span waterfall explorer, Doctor &amp; Module workproduct verifier, A/B benchmark lab, and Build-in-Public studio." />
+  <title>Production AI Agent Engineering — Stage-by-Stage Guide</title>
+  <meta name="description" content="Stage-by-stage course guide and local workbench for Production AI Agent Engineering." />
   <link rel="stylesheet" href="/styles.css" />
 </head>
 <body>
   <header class="topbar">
     <div class="topbar-inner">
       <div class="brand">
-        <span class="brand-kicker">Field Manual &amp; Workbench</span>
+        <span class="brand-kicker">Stage-by-Stage Course Guide</span>
         <h1 class="brand-title">Production AI Agent Engineering</h1>
       </div>
       <div class="topbar-actions">
-        <span id="status-summary-pill" class="meta-chip" aria-live="polite">Loading status...</span>
+        <button id="status-summary-pill" class="meta-chip meta-chip-btn" type="button" aria-live="polite" title="Open Progress overview">Loading status...</button>
+        <a id="btn-report-issue" class="btn btn-subtle" href="https://github.com/meirdick/production-agent-engineering/issues/new" target="_blank" rel="noreferrer">
+          Report Issue
+        </a>
         <button id="btn-theme-toggle" class="btn btn-subtle" type="button" aria-label="Toggle color theme">
           Dark Theme
         </button>
       </div>
     </div>
-    <nav class="tabbar" role="tablist" aria-label="Workbench sections">
-      <button id="nav-course" class="tab-btn active" type="button" role="tab" aria-selected="true" data-tab="course">
-        Course &amp; Trace Waterfall
+    <nav class="tabbar" role="tablist" aria-label="View mode">
+      <button id="nav-journey" class="tab-btn active" type="button" role="tab" aria-selected="true" data-tab="journey">
+        Guided Path
       </button>
-      <button id="nav-doctor" class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="doctor">
-        Doctor &amp; Checks
+      <button id="nav-progress" class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="progress">
+        Progress
       </button>
-      <button id="nav-bench" class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="bench">
-        A/B Benchmark &amp; Replay
-      </button>
-      <button id="nav-broadcast" class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="broadcast">
-        Build-in-Public Studio
+      <button id="nav-workbench" class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="workbench">
+        All Tools (Workbench)
       </button>
     </nav>
   </header>
 
   <main class="workspace">
-    <!-- TAB 1: Course Reader & Interactive OTel Waterfall -->
-    <section id="tab-course" class="tab-panel active" role="tabpanel" aria-labelledby="nav-course">
+    <!-- TAB 1: Progressive Stage-by-Stage Learning Journey -->
+    <section id="tab-journey" class="tab-panel active" role="tabpanel" aria-labelledby="nav-journey">
       <div class="editorial-grid">
-        <aside class="toc-rail" aria-label="Curriculum outline">
+        <aside class="toc-rail" aria-label="Course stages">
           <div class="rail-box">
-            <h2 class="rail-heading">Curriculum</h2>
-            <ul id="course-toc" class="toc-list"></ul>
+            <h2 class="rail-heading">Your Path</h2>
+            <p class="rail-note">One stage at a time. Each stage unlocks only the tools you need.</p>
+            <div class="rail-progress-wrap">
+              <div class="progress-bar-track"><div id="rail-progress-fill" class="progress-bar-fill" style="width:0%"></div></div>
+              <div class="rail-progress-meta">
+                <span id="rail-progress-label" class="muted">0% complete</span>
+                <button id="btn-open-progress" class="link-btn" type="button">View all</button>
+              </div>
+            </div>
+            <ol id="stage-nav-list" class="stage-nav"></ol>
           </div>
           <div class="rail-box">
-            <h2 class="rail-heading">Module Progress</h2>
-            <div id="course-progress-mini" class="mini-progress"></div>
+            <h2 class="rail-heading">Feedback</h2>
+            <p class="rail-note">Spot a bug or confusing step?</p>
+            <a id="rail-feedback-link" class="btn btn-subtle btn-block" href="https://github.com/meirdick/production-agent-engineering/issues/new" target="_blank" rel="noreferrer">
+              Open GitHub Issue
+            </a>
           </div>
         </aside>
 
         <div class="reading-column">
-          <article class="panel waterfall-panel" aria-label="Interactive OpenTelemetry Span Waterfall">
-            <div class="panel-head">
-              <div>
-                <h2 class="panel-title">Interactive Stitched Trace Waterfall</h2>
-                <p class="panel-sub">
-                  Cloudflare DO + Anthropic SDK (<code>CLIENT</code>) + Claude API (<code>SERVER</code>) + MCP SEP-414 (<code>_meta.traceparent</code>)
-                </p>
-              </div>
-              <div class="seg-toggle" role="group" aria-label="Token counting mode">
-                <button id="btn-math-dedupe" class="seg-btn active" type="button">Deduplicated Accounting</button>
-                <button id="btn-math-naive" class="seg-btn" type="button">Naive Sum (2x Bug)</button>
-              </div>
+          <div id="stage-banner" class="stage-banner">
+            <div class="stage-banner-meta">
+              <span id="stage-kicker" class="brand-kicker">Stage 0 of 4</span>
+              <span id="stage-status-badge" class="badge badge-info">Current</span>
             </div>
-            <div id="waterfall-rows" class="waterfall-list"></div>
-            <div id="waterfall-accounting" class="accounting-bar"></div>
+            <h2 id="stage-title" class="stage-title">Loading stage...</h2>
+            <div id="stage-tools" class="stage-tools"></div>
+          </div>
+
+          <!-- Stage-specific lesson content from COURSE.md -->
+          <article id="stage-lesson-content" class="prose" aria-live="polite">
+            <p class="muted">Loading lesson...</p>
           </article>
 
-          <article id="course-reader-content" class="prose" aria-live="polite">
-            <p class="muted">Loading COURSE.md...</p>
-          </article>
+          <!-- Stage-specific interactive lab (only shown for the active stage) -->
+          <section id="stage-lab-slot" class="stage-lab-slot" aria-label="Stage lab"></section>
+
+          <nav class="stage-footer" aria-label="Stage navigation">
+            <button id="btn-prev-stage" class="btn btn-subtle" type="button">&larr; Previous Stage</button>
+            <a id="stage-feedback-link" class="muted stage-feedback-inline" href="https://github.com/meirdick/production-agent-engineering/issues/new" target="_blank" rel="noreferrer">
+              Something unclear in this stage? Report it
+            </a>
+            <button id="btn-next-stage" class="btn btn-primary" type="button">Next Stage &rarr;</button>
+          </nav>
         </div>
       </div>
     </section>
 
-    <!-- TAB 2: Doctor, Opt-ins, Workproduct Checks & Stuck Helper -->
-    <section id="tab-doctor" class="tab-panel" role="tabpanel" aria-labelledby="nav-doctor" hidden>
+    <!-- TAB 2: Dedicated Progress Overview -->
+    <section id="tab-progress" class="tab-panel" role="tabpanel" aria-labelledby="nav-progress" hidden>
+      <div class="progress-hero panel">
+        <div class="progress-hero-top">
+          <div>
+            <span class="brand-kicker">Course Progress</span>
+            <h2 id="progress-headline" class="progress-headline">0% Complete</h2>
+            <p id="progress-sub" class="panel-sub">Track every lesson, lab step, and automated check in one place.</p>
+          </div>
+          <div class="btn-group">
+            <button id="btn-continue-next" class="btn btn-primary" type="button">Continue Next Stage &rarr;</button>
+            <button id="btn-progress-verify-all" class="btn btn-subtle" type="button">Run All Checks</button>
+          </div>
+        </div>
+        <div class="progress-bar-track progress-bar-lg">
+          <div id="overall-progress-fill" class="progress-bar-fill" style="width:0%"></div>
+        </div>
+        <div id="progress-stats-grid" class="progress-stats-grid"></div>
+      </div>
+
+      <div id="progress-stage-cards" class="progress-stage-cards"></div>
+    </section>
+
+    <!-- TAB 3: All Tools (Optional full workbench for jumping directly to any tool) -->
+    <section id="tab-workbench" class="tab-panel" role="tabpanel" aria-labelledby="nav-workbench" hidden>
       <div class="two-col">
         <div class="panel">
           <div class="panel-head">
             <div>
-              <h2 class="panel-title">Workspace Opt-Ins &amp; Profile</h2>
-              <p class="panel-sub">Persisted locally in <code>.course/profile.json</code></p>
+              <h2 class="panel-title">Workspace Profile</h2>
+              <p class="panel-sub">Saved locally in <code>.course/profile.json</code></p>
             </div>
           </div>
           <form id="profile-form" class="form-stack">
             <label class="field">
-              <span>Builder / GitHub Handle</span>
+              <span>GitHub Handle</span>
               <input id="input-handle" type="text" placeholder="meirdick" />
             </label>
             <label class="field">
-              <span>Observability Backend Track</span>
+              <span>Observability Track (used in Module 4)</span>
               <select id="select-track">
                 <option value="braintrust">Braintrust (OTLP + autoevals)</option>
-                <option value="langfuse">Langfuse (Self-Hosted MIT OTLP)</option>
-                <option value="local">Local Collector / Offline Only</option>
+                <option value="langfuse">Langfuse (Self-Hosted OTLP)</option>
+                <option value="local">Local / Offline Only</option>
               </select>
             </label>
             <label class="checkbox-field">
               <input id="check-journal" type="checkbox" />
-              <span>Opt in to Build-in-Public milestone journaling (<code>.course/journey.json</code>)</span>
+              <span>Record milestones locally in <code>.course/journey.json</code></span>
             </label>
             <div class="form-row">
-              <button id="btn-save-profile" class="btn btn-primary" type="submit">Save Opt-Ins</button>
+              <button id="btn-save-profile" class="btn btn-primary" type="submit">Save Profile</button>
               <span id="profile-save-msg" class="muted"></span>
             </div>
           </form>
@@ -115,12 +153,12 @@
           <div class="panel-head">
             <div>
               <h2 class="panel-title">Environment Doctor</h2>
-              <p class="panel-sub">Read-only verification of Node 22 SQLite FTS5, packages &amp; Wrangler OTLP binding</p>
+              <p class="panel-sub">Checks Node 22 SQLite FTS5, packages, and Wrangler config</p>
             </div>
             <button id="btn-run-doctor" class="btn btn-primary" type="button">Run Doctor</button>
           </div>
           <div id="doctor-results" class="results-table-wrap">
-            <p class="muted">Click <strong>Run Doctor</strong> to inspect your environment.</p>
+            <p class="muted">Click <strong>Run Doctor</strong> to check your environment.</p>
           </div>
         </div>
       </div>
@@ -128,131 +166,66 @@
       <div class="panel">
         <div class="panel-head">
           <div>
-            <h2 class="panel-title">Module 1–4 Workproduct Verifier</h2>
-            <p class="panel-sub">Executes real Pi ToolPark sleep/wake, SQLite FTS5 BM25, SEP-414 span nesting, and OTel replay assertions</p>
+            <h2 class="panel-title">Module 1–4 Checks</h2>
+            <p class="panel-sub">Run programmatic checks for any module</p>
           </div>
           <div class="btn-group">
-            <button id="btn-check-all" class="btn btn-primary" type="button">Verify All Modules</button>
-            <button id="btn-check-1" class="btn btn-subtle" type="button" data-check="1">Mod 1</button>
-            <button id="btn-check-2" class="btn btn-subtle" type="button" data-check="2">Mod 2</button>
-            <button id="btn-check-3" class="btn btn-subtle" type="button" data-check="3">Mod 3</button>
-            <button id="btn-check-4" class="btn btn-subtle" type="button" data-check="4">Mod 4</button>
+            <button id="btn-check-all" class="btn btn-primary" type="button">Check All</button>
+            <button class="btn btn-subtle" type="button" data-check="1">Mod 1</button>
+            <button class="btn btn-subtle" type="button" data-check="2">Mod 2</button>
+            <button class="btn btn-subtle" type="button" data-check="3">Mod 3</button>
+            <button class="btn btn-subtle" type="button" data-check="4">Mod 4</button>
           </div>
         </div>
         <div id="check-results" class="check-cards">
-          <p class="muted">Run verification to record module completion in <code>.course/progress.json</code>.</p>
+          <p class="muted">Run a check to record progress in <code>.course/progress.json</code>.</p>
         </div>
       </div>
 
       <div class="panel">
         <div class="panel-head">
           <div>
-            <h2 class="panel-title">Diagnostic Unblocker (Stuck?)</h2>
-            <p class="panel-sub">Progressive Level 1 &rarr; Level 2 &rarr; Level 3 reference fixes for common traps</p>
+            <h2 class="panel-title">Hints (Stuck?)</h2>
+            <p class="panel-sub">3-level hints for common pitfalls</p>
           </div>
           <div class="btn-group">
-            <select id="select-stuck-topic" aria-label="Select pitfall topic">
-              <option value="">All / Auto-detect from failures</option>
-              <option value="double-tokens">double-tokens (Claude 2x token spend)</option>
-              <option value="undici">undici (Duplicate traceparent header)</option>
-              <option value="cf-sql">cf-sql (Cloudflare SQL dataset rules)</option>
-              <option value="pi-migration">pi-migration (Dec 2026 OTLP binding)</option>
-              <option value="fts5">fts5 (SQLite FTS5 &amp; DQS=0)</option>
-              <option value="tool-park">tool-park (Pi ToolPark sleep/signal)</option>
-              <option value="mcp-traceparent">mcp-traceparent (SEP-414 _meta)</option>
+            <select id="select-stuck-topic" aria-label="Select topic">
+              <option value="">Auto-detect from failures</option>
+              <option value="1">Module 1</option>
+              <option value="2">Module 2</option>
+              <option value="3">Module 3</option>
+              <option value="4">Module 4</option>
+              <option value="double-tokens">double-tokens</option>
+              <option value="undici">undici</option>
+              <option value="cf-sql">cf-sql</option>
+              <option value="pi-migration">pi-migration</option>
+              <option value="fts5">fts5</option>
+              <option value="tool-park">tool-park</option>
+              <option value="mcp-traceparent">mcp-traceparent</option>
             </select>
             <label class="checkbox-inline">
               <input id="check-stuck-reveal" type="checkbox" />
-              <span>Reveal Level 3 fix</span>
+              <span>Show Level 3 fix</span>
             </label>
             <button id="btn-run-stuck" class="btn btn-subtle" type="button">Get Hints</button>
           </div>
         </div>
         <div id="stuck-results" class="stuck-list"></div>
       </div>
-    </section>
-
-    <!-- TAB 3: A/B Benchmark & Trace Fixture Replay -->
-    <section id="tab-bench" class="tab-panel" role="tabpanel" aria-labelledby="nav-bench" hidden>
-      <div class="panel">
-        <div class="panel-head">
-          <div>
-            <h2 class="panel-title">A/B Benchmark Scorecard (20 Balanced Tasks &times; 3 Trials = 60 Runs/Variant)</h2>
-            <p class="panel-sub">Compares Variant A (raw unnormalized dumps) against Variant B (SQLite FTS5 + Pi ACI + Compaction + ToolPark + SEP-414)</p>
-          </div>
-          <button id="btn-run-bench" class="btn btn-primary" type="button">Run A/B Benchmark</button>
-        </div>
-        <div id="bench-results" aria-live="polite">
-          <p class="muted">Loading latest benchmark scorecard...</p>
-        </div>
-      </div>
 
       <div class="panel">
         <div class="panel-head">
           <div>
-            <h2 class="panel-title">Deterministic Production Trace Fixture Replays</h2>
-            <p class="panel-sub">Replays sanitized OTel failure traces offline from <code>evals/fixtures/*.json</code></p>
+            <h2 class="panel-title">A/B Benchmark &amp; Trace Replays</h2>
+            <p class="panel-sub">Compare Variant A vs. Variant B and replay 3 captured failure traces</p>
           </div>
-          <button id="btn-run-replay" class="btn btn-primary" type="button">Replay 3 Trace Fixtures</button>
-        </div>
-        <div id="replay-results" class="replay-grid">
-          <p class="muted">Click <strong>Replay 3 Trace Fixtures</strong> to verify regressions stay fixed.</p>
-        </div>
-      </div>
-    </section>
-
-    <!-- TAB 4: Build-in-Public Studio -->
-    <section id="tab-broadcast" class="tab-panel" role="tabpanel" aria-labelledby="nav-broadcast" hidden>
-      <div class="two-col">
-        <div class="panel">
-          <div class="panel-head">
-            <div>
-              <h2 class="panel-title">Socratic Reflection Prompts</h2>
-              <p class="panel-sub">Grounded in your real git commits, <code>.course/progress.json</code>, and A/B numbers</p>
-            </div>
+          <div class="btn-group">
+            <button id="btn-run-bench" class="btn btn-primary" type="button">Run Benchmark</button>
+            <button id="btn-run-replay" class="btn btn-subtle" type="button">Replay 3 Traces</button>
           </div>
-          <form id="broadcast-form" class="form-stack">
-            <label class="field">
-              <span>1. Which assumption broke once you inspected the trace waterfall?</span>
-              <textarea id="ans-broken" rows="3"></textarea>
-            </label>
-            <label class="field">
-              <span>2. How do you explain the metric trade-off behind your A/B benchmark?</span>
-              <textarea id="ans-tradeoff" rows="3"></textarea>
-            </label>
-            <label class="field">
-              <span>3. How did Pi extension composition change your harness mental model?</span>
-              <textarea id="ans-mental" rows="3"></textarea>
-            </label>
-            <label class="field">
-              <span>4. What was the hardest debugging puzzle you solved?</span>
-              <textarea id="ans-blocker" rows="3"></textarea>
-            </label>
-            <div class="form-row">
-              <button id="btn-generate-broadcast" class="btn btn-primary" type="submit">
-                Generate &amp; Save to showcase/
-              </button>
-              <span id="broadcast-status" class="muted"></span>
-            </div>
-          </form>
         </div>
-
-        <div class="panel">
-          <div class="panel-head">
-            <div>
-              <h2 class="panel-title">Generated Showcase Preview</h2>
-              <p class="panel-sub">Saved to <code>showcase/</code> for GitHub, X, LinkedIn &amp; interviews</p>
-            </div>
-            <button id="btn-copy-showcase" class="btn btn-subtle" type="button">Copy Active Draft</button>
-          </div>
-          <div class="seg-toggle" role="tablist" aria-label="Showcase output format">
-            <button id="btn-art-case" class="seg-btn active" type="button" data-artifact="caseStudy">Case Study</button>
-            <button id="btn-art-x" class="seg-btn" type="button" data-artifact="xThread">X Thread</button>
-            <button id="btn-art-li" class="seg-btn" type="button" data-artifact="linkedInPost">LinkedIn</button>
-            <button id="btn-art-int" class="seg-btn" type="button" data-artifact="interviewTalkTrack">Interview Prep</button>
-          </div>
-          <pre id="showcase-preview" class="code-preview">Click "Generate &amp; Save to showcase/" to draft grounded artifacts from your repo receipts.</pre>
-        </div>
+        <div id="bench-results" aria-live="polite"></div>
+        <div id="replay-results" class="replay-grid" style="margin-top:14px"></div>
       </div>
     </section>
   </main>

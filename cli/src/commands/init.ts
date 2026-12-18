@@ -110,9 +110,9 @@ export async function runInit(ui: Ui, opts: InitOptions = {}, cwd = process.cwd(
       ),
     );
     ui.out("\nNext steps:");
-    ui.out("  1. Run `npm run doctor` to verify SQLite FTS5, OTLP Wrangler bindings & packages.");
-    ui.out("  2. Run `npm run check` to verify Module 1-4 workproducts.");
-    ui.out("  3. Run `npm run ui` to open the Course Reader & Workbench on http://localhost:4310");
+    ui.out("  1. Run `npm run doctor` to check your local setup.");
+    ui.out("  2. Run `npm run ui` to start Stage 1 in the stage-by-stage guide (http://localhost:4310).");
+    ui.out("     Or open COURSE.md and read Module 1.");
   }
 
   return profile;
