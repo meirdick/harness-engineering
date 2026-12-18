@@ -25,7 +25,8 @@
     "eval:promptfoo": "promptfoo eval -c promptfooconfig.yaml",
     "eval:promptfoo:replay": "promptfoo eval -c promptfooconfig.replay.yaml",
     "eval:braintrust": "npx braintrust eval evals/braintrust.eval.ts",
-    "dev": "wrangler dev"
+    "dev": "wrangler dev",
+    "site": "npx --yes serve site -l 4320"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "1.22.0",

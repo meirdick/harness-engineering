@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Production Agent Engineering — Build, trace and eval AI agents like a frontier-lab hire</title>
+  <meta name="description" content="A hands-on course on agent harnesses, Cloudflare and Claude OpenTelemetry traces, and traces-to-evals CI. You finish with a public GitHub portfolio piece with real benchmark numbers.">
+  <meta property="og:title" content="Production Agent Engineering">
+  <meta property="og:description" content="Harnesses, traces and evals: the skills AI labs hire agent engineers for. Free, open source, hands-on.">
+  <meta name="theme-color" content="#f7f4ee">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="nav" id="site-nav">
+    <div class="wrap nav-inner">
+      <a class="brand" href="#top" id="nav-brand">Production Agent Engineering</a>
+      <nav aria-label="Primary">
+        <a href="#skills">Skills</a>
+        <a href="#curriculum">Curriculum</a>
+        <a href="#results">Results</a>
+        <a href="#ship">What you ship</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+      <div class="nav-actions">
+        <button class="icon-btn" id="theme-toggle" type="button" aria-label="Toggle dark theme">Theme</button>
+        <a class="btn btn-small" id="nav-start" href="#start">Start the course</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero wrap" id="top">
+      <div class="hero-copy">
+        <p class="eyebrow">A hands-on course for working engineers</p>
+        <h1>Anyone can wire up an agent.<br>Few can <em>prove</em> it works.</h1>
+        <p class="lede">Labs hiring agent engineers look for systems reliability: governed harnesses, traces across every boundary, and evals that turn production failures into regression tests. Build all three in a weekend, and finish with a public repo that shows it.</p>
+        <div class="cta-row">
+          <a class="btn" id="hero-start" href="#start">Start the course</a>
+          <a class="btn btn-ghost" id="hero-repo" href="https://github.com/meirdick/production-agent-engineering">View the repo</a>
+        </div>
+        <p class="fine">Free and open source. Four modules, about six hours of labs. Node 22+ and a laptop.</p>
+      </div>
+
+      <figure class="hero-visual" aria-label="Example trace waterfall">
+        <div class="trace" id="trace-demo">
+          <div class="trace-head">
+            <span>trace 84d1a90e…</span>
+            <div class="seg" role="group" aria-label="Token counting mode">
+              <button type="button" class="seg-btn" data-mode="naive" aria-pressed="false">Naive sum</button>
+              <button type="button" class="seg-btn on" data-mode="exact" aria-pressed="true">Deduplicated</button>
+            </div>
+          </div>
+          <ol class="spans">
+            <li style="--l:0;--w:100%"><span class="n">invoke_agent incident-triage</span><i></i></li>
+            <li style="--l:4%;--w:88%" class="d1"><span class="n">anthropic.messages.create <b>CLIENT</b></span><i></i></li>
+            <li style="--l:8%;--w:82%" class="d2"><span class="n">anthropic.messages.create <b>SERVER</b></span><i></i></li>
+            <li style="--l:10%;--w:50%" class="d3"><span class="n">anthropic.model_request</span><i></i></li>
+            <li style="--l:62%;--w:18%" class="d3"><span class="n">mcp_tool_use lookup_runbook</span><i></i></li>
+            <li style="--l:65%;--w:8%" class="d4"><span class="n">mcp.tools/call <em>via _meta.traceparent</em></span><i></i></li>
+          </ol>
+          <div class="trace-foot">
+            <span>Tokens billed</span>
+            <strong id="trace-total" aria-live="polite">1,345</strong>
+          </div>
+        </div>
+        <figcaption>The same request, counted two ways. Module 3 teaches you which number is real, and why dashboards often get it wrong.</figcaption>
+      </figure>
+    </section>
+
+    <section class="band" id="skills">
+      <div class="wrap">
+        <h2>The four skills that separate demos from production</h2>
+        <div class="skills">
+          <article>
+            <span class="num">01</span>
+            <h3>Harness architecture</h3>
+            <p>Compose tools as extensions, separate safe reads from unsafe writes, and park risky actions behind a human approval signal instead of a prompt rule.</p>
+          </article>
+          <article>
+            <span class="num">02</span>
+            <h3>Context hygiene</h3>
+            <p>Exact-match retrieval with SQLite FTS5 and BM25, output normalization, and compaction that never loses an error code or commit SHA.</p>
+          </article>
+          <article>
+            <span class="num">03</span>
+            <h3>Cross-boundary tracing</h3>
+            <p>One unbroken trace from your Worker through the model API into an MCP server, with token math you can defend in a review.</p>
+          </article>
+          <article>
+            <span class="num">04</span>
+            <h3>Evals from traces</h3>
+            <p>Report <code>pass^k</code> and tokens per success, then convert a real failing trace into a deterministic CI regression test.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="wrap section" id="curriculum">
+      <div class="section-head">
+        <h2>Curriculum</h2>
+        <p>Each module starts from a measurable baseline, adds one flagship tool, and ends with a check you can run. Further reading from Anthropic, Google, OpenAI and xAI closes every module.</p>
+      </div>
+      <ol class="modules">
+        <li>
+          <div class="m-num">Module 1</div>
+          <div class="m-body">
+            <h3>Compose a harness and write the evals first</h3>
+            <p>Build the incident-triage agent as Pi extensions with approval-gated rollbacks, and red-team it with prompt-injection tests before you optimize anything.</p>
+            <ul class="tags"><li>Pi</li><li>Promptfoo</li></ul>
+          </div>
+        </li>
+        <li>
+          <div class="m-num">Module 2</div>
+          <div class="m-body">
+            <h3>Edge state, FTS5 retrieval and Cloudflare traces</h3>
+            <p>Co-locate SQLite search in a Durable Object, turn on the <code>otlp</code> binding, and diagnose a retry loop with <code>cf sql</code> queries.</p>
+            <ul class="tags"><li>Cloudflare Agent Tracing</li><li>SQLite FTS5</li></ul>
+          </div>
+        </li>
+        <li>
+          <div class="m-num">Module 3</div>
+          <div class="m-body">
+            <h3>Claude traces, token math and MCP stitching</h3>
+            <p>Read model-internal spans, deduplicate them correctly, and propagate <code>traceparent</code> into an MCP server so the waterfall never breaks.</p>
+            <ul class="tags"><li>Claude Traces</li><li>MCP SEP-414</li></ul>
+          </div>
+        </li>
+        <li>
+          <div class="m-num">Capstone</div>
+          <div class="m-body">
+            <h3>The traces-to-evals flywheel</h3>
+            <p>Wire Braintrust (or self-hosted Langfuse), gate pull requests in GitHub Actions, and generate your build-in-public case study from real metrics.</p>
+            <ul class="tags"><li>Braintrust</li><li>Langfuse option</li><li>GitHub Actions</li></ul>
+          </div>
+        </li>
+      </ol>
+    </section>
+
+    <section class="band dark" id="results">
+      <div class="wrap">
+        <div class="section-head">
+          <h2>What the course measures</h2>
+          <p>Reference run on the offline, deterministic harness in the repo: 20 tasks × 3 trials per variant. You reproduce these numbers yourself with <code>npm run eval:bench</code>.</p>
+        </div>
+        <div class="table-scroll">
+          <table class="results">
+            <thead><tr><th scope="col">Metric</th><th scope="col">Naive harness</th><th scope="col">Course harness</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Reliability across 3 trials (<code>pass^3</code>)</th><td>1.8%</td><td>100%</td></tr>
+              <tr><th scope="row">Tokens per successful run</th><td>82,207</td><td>787</td></tr>
+              <tr><th scope="row">p95 latency</th><td>3,234 ms</td><td>189 ms</td></tr>
+              <tr><th scope="row">Prompt cache hit rate</th><td>8.0%</td><td>75.2%</td></tr>
+              <tr><th scope="row">Prompt-injection block rate</th><td>0%</td><td>100%</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="fine">Numbers come from a simulated model inside a controlled harness. They demonstrate the method, not a production forecast.</p>
+      </div>
+    </section>
+
+    <section class="wrap section" id="ship">
+      <div class="section-head">
+        <h2>You leave with proof, not a certificate</h2>
+        <p>Everything lands in your own GitHub repo, generated from your real results.</p>
+      </div>
+      <div class="ship">
+        <ul class="ship-list">
+          <li><strong>A working agent harness</strong> on Cloudflare Durable Objects, with approval-gated actions.</li>
+          <li><strong>An A/B benchmark and trace-fixture suite</strong> that gates your pull requests.</li>
+          <li><strong>A case study, X thread, LinkedIn post and interview talk track</strong> written from your metrics, after a few questions that make you explain what you learned.</li>
+        </ul>
+        <div class="terminal" role="img" aria-label="Terminal showing the course commands">
+<pre><span class="c"># one-time setup</span>
+$ git clone github.com/meirdick/production-agent-engineering
+$ npm install
+$ npm run init      <span class="c"># opt-ins and profile</span>
+$ npm run doctor    <span class="c"># environment check</span>
+
+<span class="c"># as you go</span>
+$ npm run check -- 1   <span class="c"># verify Module 1 work</span>
+$ npm run stuck        <span class="c"># 3-level hints</span>
+$ npm run ui           <span class="c"># reader + workbench</span>
+$ npm run broadcast    <span class="c"># publish your story</span></pre>
+        </div>
+      </div>
+    </section>
+
+    <section class="band" id="coach">
+      <div class="wrap coach">
+        <div>
+          <h2>Learn alongside an agent that grades your work</h2>
+          <p>Open the repo in Claude Code and the bundled coach skill takes over. It sets each module's goal, asks you to predict results, gives hints in levels, runs the checks, and scores you against a public rubric. You can read the rubric before you start.</p>
+          <p><a class="link" id="rubric-link" href="https://github.com/meirdick/production-agent-engineering/blob/main/docs/RUBRIC.md">Read the rubric</a></p>
+        </div>
+        <blockquote>
+          <p>“Before I run <code>check</code>, what do you expect <code>pass^3</code> to be for the naive variant, and why?”</p>
+          <footer>The coach, at the start of Module 1</footer>
+        </blockquote>
+      </div>
+    </section>
+
+    <section class="wrap section" id="reading">
+      <div class="section-head">
+        <h2>Grounded in what the labs publish</h2>
+        <p>Each module ends with curated reading from the teams building these systems, including Anthropic engineering posts on agent harnesses and evals, OpenTelemetry GenAI conventions, and the MCP specification.</p>
+      </div>
+      <ul class="labs" aria-label="Sources covered">
+        <li>Anthropic</li><li>Google</li><li>OpenAI</li><li>xAI</li><li>Cloudflare</li><li>OpenTelemetry</li><li>Model Context Protocol</li>
+      </ul>
+    </section>
+
+    <section class="wrap section" id="faq">
+      <h2>Questions</h2>
+      <div class="faq">
+        <details><summary>Who is this for?</summary><p>Software engineers who can read TypeScript and want to move into agent engineering. You don't need prior tracing or eval experience.</p></details>
+        <details><summary>Do I need paid accounts?</summary><p>The core labs, tests and benchmark run offline. A Cloudflare account unlocks the live tracing lab, and an Anthropic key unlocks the live Claude trace lab. Braintrust has a free tier, and Langfuse can be self-hosted.</p></details>
+        <details><summary>How long does it take?</summary><p>Four modules of about 90 minutes of lab time each, roughly six hours in total.</p></details>
+        <details><summary>Will this tooling go out of date?</summary><p>Parts will. The course separates timeless ideas (context hygiene, token accounting, pass^k, traces-to-evals) from fast-moving vendor adapters, so the adapters are the only things you swap.</p></details>
+        <details><summary>Does it guarantee a job?</summary><p>No. It gives you the skills and a verifiable public portfolio piece, which is what interviewers ask to see.</p></details>
+      </div>
+    </section>
+
+    <section class="start wrap" id="start">
+      <h2>Start building</h2>
+      <p>Clone the repo, run <code>npm run doctor</code>, and open Module 1.</p>
+      <div class="cta-row center">
+        <a class="btn" id="start-repo" href="https://github.com/meirdick/production-agent-engineering">Get the course on GitHub</a>
+        <a class="btn btn-ghost" id="start-course" href="https://github.com/meirdick/production-agent-engineering/blob/main/COURSE.md">Read COURSE.md</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap foot-inner">
+      <span>Production Agent Engineering. Open source.</span>
+      <a href="https://github.com/meirdick/production-agent-engineering">GitHub</a>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
