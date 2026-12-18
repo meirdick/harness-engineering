@@ -318,15 +318,15 @@ Full checklist: `modules/04-traces-to-ci/LAB.md` · Your file to edit: `modules/
 - **Lab brief:** `modules/05-capstone/LAB.md`
 - **Generated output:** `showcase/` (examples in `docs/example-showcase/`)
 
-### What you will learn
+### What you will do
 In Modules 1–4 you built, traced, and tested the harness. In the Capstone you run the full repository verification gate, reflect on what broke and what moved your numbers, and generate public write-ups grounded in your actual benchmark results.
 
-By the end of the Capstone, you will:
-- Pass the full CI verification gate (`typecheck`, `test`, `eval:replay`, `check`).
-- Generate `showcase/` files backed by your real git history and benchmark numbers.
-- Explain one failure end to end (symptom → span → fix → regression test) without notes.
+By the end of the Capstone, you will have:
+- Passed the full CI verification gate (`typecheck`, `test`, `eval:replay`, `check`).
+- Generated `showcase/` files backed by your real git history and benchmark numbers.
+- Explained one failure end to end (symptom → span → fix → regression test) without notes.
 
-### The lesson and lab
+### Steps
 1. Run the full verification gate:
    ```bash
    npm run typecheck && npm test && npm run eval:replay && npm run check
@@ -339,9 +339,9 @@ By the end of the Capstone, you will:
    This walks through 4 short reflection questions and writes `showcase/CASE-STUDY.md`, `showcase/X-THREAD.md`, `showcase/LINKEDIN-POST.md`, and `showcase/INTERVIEW-TALK-TRACK.md`.
 3. Check your work against the **Capstone** criteria in `docs/RUBRIC.md`.
 
-### What you just learned
-- You have a verified public repository with reproducible benchmark numbers and CI regression tests.
-- You can defend each design choice—harness safety, lexical search, deduplicated traces, and CI evals—with concrete evidence.
+### What you accomplished
+- A verified public repository with reproducible benchmark numbers and CI regression tests.
+- Clear evidence to defend each design choice—harness safety, lexical search, deduplicated traces, and CI evals.
 
 ---
 

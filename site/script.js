@@ -181,8 +181,9 @@
       heading: 'Verification, Case Study, and Technical Walkthrough',
       tools: ['Verification Gate', 'npm run broadcast', 'RUBRIC.md'],
       alternatives: '',
-      previewHeading: '1. Skills you learn',
-      outcomesHeading: '2. Lesson & Lab',
+      previewHeading: '1. What you will do',
+      outcomesHeading: '2. Steps',
+      recapHeading: '3. What you accomplished',
       preview: 'Run a full verification gate across the repository, write a metric-backed engineering case study, and defend system design trade-offs with concrete evidence.',
       outcomes: [
         'Pass the full verification gate: typecheck, Vitest suite, 3/3 replay fixtures, and Modules 1–4 checks.',
@@ -213,6 +214,7 @@
   var elPreview = document.getElementById('stage-preview');
   var elOutcomes = document.getElementById('stage-outcomes');
   var elRecapBlock = document.getElementById('stage-recap-block');
+  var elRecapHeading = document.getElementById('stage-recap-heading');
   var elRecap = document.getElementById('stage-recap');
   var elAltBox = document.getElementById('stage-alt-box');
   var elAlternatives = document.getElementById('stage-alternatives');
@@ -239,6 +241,7 @@
     if (elOutcomesHeading) elOutcomesHeading.textContent = data.outcomesHeading;
     elPreview.textContent = data.preview;
     if (elRecapBlock) elRecapBlock.hidden = !data.recap;
+    if (elRecapHeading) elRecapHeading.textContent = data.recapHeading || '3. Recap & Check';
     elRecap.textContent = data.recap;
     if (elAltBox) elAltBox.hidden = !data.alternatives;
     if (elAlternatives) elAlternatives.textContent = data.alternatives;
