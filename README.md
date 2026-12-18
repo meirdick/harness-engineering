@@ -33,6 +33,7 @@ From there, pick how you want to work through the material:
 - **Local web guide (recommended):** Run `npm run ui` and open `http://localhost:4310`. It opens to your current stage, hides later tools until you reach them, and tracks your progress.
 - **Coding-agent coach:** Open this repo in Claude Code, Codex, Antigravity, or Cursor and say *"Start the course"*. Canonical skills live in `.agents/skills/` (symlinked to `.claude/skills/`, with `CLAUDE.md` pointing to `AGENTS.md`).
 - **Plain markdown:** Open [COURSE.md](COURSE.md) and start with **Stage 0**.
+- **Big-picture guide & glossary:** Read [docs/AGENT-SYSTEMS-OVERVIEW.md](docs/AGENT-SYSTEMS-OVERVIEW.md) for a high-level walkthrough of how harnesses, agent turns, tool calls, compaction, retrieval, OpenTelemetry tracing, and CI evals fit together across the industry.
 
 ---
 

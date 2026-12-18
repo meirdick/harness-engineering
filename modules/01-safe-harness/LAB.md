@@ -1,7 +1,16 @@
 # Module 1 Lab: Safe Harness Architecture and Eval-First Design
 
 **Your workspace file:** `modules/01-safe-harness/harness-guardrails.ts`  
-**Supporting harness files to read:** `src/extensions/incident-tools.ext.ts`, `src/extensions/aci-hygiene.ext.ts`, `src/extensions/registry.ts`
+**Supporting harness files to read:** `src/extensions/incident-tools.ext.ts`, `src/extensions/aci-hygiene.ext.ts`, `src/extensions/registry.ts`  
+**Big-picture reference:** `docs/AGENT-SYSTEMS-OVERVIEW.md`
+
+---
+
+## 0. How This Piece Fits In (High-Level & Low-Level)
+- **What a harness does each turn:** Assembles working memory (`[static system prefix] + [history] + [input]`), calls the model, validates tool calls against typed schemas (`pi-schema`), runs tools, sanitizes outputs, commits a checkpoint, and loops until final answer or `maxTurns`.
+- **Why code beats prompt warnings:** ALL-CAPS instructions (`NEVER DO X`) break under indirect prompt injection embedded in logs. Hard safety rules belong in code: `replay: "unsafe"` on mutations, `ToolPark` sleep/wake signals for human approval, and escaped `<untrusted_log_data>` fences.
+- **Why `wrapTool` matters:** One cross-cutting wrapper cleans every tool's text output without touching individual tool handlers—and MUST return `"kind" in result` unchanged so `ToolPark` sleep objects are never corrupted.
+- **Why evals come first:** Recording `pass@3` (at least 1/3 passes) vs. `pass^3` (all 3/3 pass, `(c/n)^3`) before editing code proves whether your change actually fixes reliability.
 
 ---
 
@@ -22,7 +31,7 @@ npm run check -- 1
 ## 2. What You Build
 Open `modules/01-safe-harness/harness-guardrails.ts` and implement:
 1. **`stripAnsi(raw)`**: Remove ANSI CSI/OSC color escape sequences so noisy terminal logs do not waste tokens or split error codes.
-2. **`wrapUntrustedData(payload)`**: Escape any embedded `<untrusted_log_data>` or `</untrusted_log_data>` tags inside untrusted log text *before* wrapping the payload in `<untrusted_log_data>...\n</untrusted_log_data>`.
+2. **`wrapUntrustedData(payload)`**: Escape any embedded `<untrusted_log_data>` or `</untrusted_log_data>` tags (case-insensitive) inside untrusted log text *before* wrapping the payload in `<untrusted_log_data>...\n</untrusted_log_data>`.
 3. **`normalizeToolOutput(raw, opts)`**:
    - Strip ANSI sequences first.
    - If the cleaned text exceeds `opts.maxChars` (default `3500`, minimum `200`), keep the head (`65%`) and tail (`20%`) with a truncation banner and steering hint telling the model how to narrow its query.
@@ -33,7 +42,8 @@ Open `modules/01-safe-harness/harness-guardrails.ts` and implement:
 
 ## 3. Try and Tinker
 - Inspect `src/extensions/aci-hygiene.ext.ts`: what happens if a `wrapTool` wrapper accidentally wraps a `ToolPark` sleep object instead of returning `"kind" in result` unchanged?
-- Inspect `src/extensions/incident-tools.ext.ts`: why is `propose_rollback` marked `replay: "unsafe"` while `search_logs` is `replay: "safe"`?
+- Inspect `src/extensions/incident-tools.ext.ts`: why is `propose_rollback` marked `replay: "unsafe"` while `search_incident_logs` is `replay: "safe"`?
+- Check `src/extensions/registry.ts`: why does `buildIncidentRegistry()` create a new registry per session rather than sharing one at module global scope?
 
 ---
 
@@ -41,6 +51,7 @@ Open `modules/01-safe-harness/harness-guardrails.ts` and implement:
 ```bash
 npm run check -- 1
 npm test -- tests/core.test.ts
+npm run eval:promptfoo:replay
 ```
 
 **Expected after your fix:** `PASS` across all Module 1 checks (ToolPark sleep/wake round-trip, ANSI stripping, truncation steering, and escaped `<untrusted_log_data>` fences).

@@ -70,14 +70,14 @@
       alternatives: '',
       previewHeading: 'What you will do',
       outcomesHeading: 'Steps',
-      preview: 'Install dependencies, save your local profile, and verify Node 22 built-in SQLite FTS5, packages, and Wrangler config before touching any agent code. No paid API keys required.',
+      preview: 'Install dependencies, save your local profile, and verify Node 22 built-in SQLite FTS5, packages, and Wrangler config before touching any agent code. Skim docs/AGENT-SYSTEMS-OVERVIEW.md if you want the bird\'s-eye architecture map first. No paid API keys required.',
       outcomes: [
         'Install dependencies and save your local profile in .course/profile.json.',
         'Run npm run doctor to confirm node-runtime, node-sqlite-fts5, course-packages, and wrangler-otlp pass with 0 FAIL.',
         'Open the local web guide (npm run ui) or start the coding-agent coach in Claude Code, Codex, or Antigravity.'
       ],
       recap: '',
-      files: ['.course/profile.json', '.course/progress.json'],
+      files: ['.course/profile.json', '.course/progress.json', 'docs/AGENT-SYSTEMS-OVERVIEW.md'],
       command: 'npm run doctor',
       rubric: 'Passes with 0 FAIL across runtime, FTS5, packages, and Wrangler OTLP config.'
     },
@@ -85,96 +85,99 @@
       kicker: 'Module 1 · 90 minutes',
       heading: 'Safe Harness Architecture and Eval-First Design',
       tools: ['Pi (@earendil-works/pi-durable)', 'Promptfoo'],
-      alternatives: 'LangGraph, OpenAI Agents SDK, Anthropic Agent SDK, Inspect AI, DeepEval',
-      previewHeading: '1. Skills you learn',
-      outcomesHeading: '2. Lesson & Lab',
-      preview: 'Separate safe reads from unsafe writes, enforce human approvals in code instead of prompts, fence untrusted tool output, and measure multi-trial consistency (pass@3 vs. pass^3).',
+      alternatives: 'LangGraph (SQLite/Postgres checkpointer), Anthropic Agent SDK, OpenAI Agents SDK, PydanticAI, Inspect AI, DeepEval',
+      previewHeading: '1. Skills you learn (high-level & low-level)',
+      outcomesHeading: '2. Lesson & Hands-On Lab',
+      preview: 'Understand how an agent harness runs each turn as a state machine, why code guardrails beat prompt rules, and how to measure pass@3 vs. pass^3 before writing fixes.',
       outcomes: [
-        'Separate read-only tools (replay: "safe") from mutations (replay: "unsafe") in per-session extensions.',
-        'Gate rollbacks behind a durable ToolPark sleep signal instead of an ALL-CAPS prompt warning.',
-        'Strip ANSI noise and fence untrusted log data with escaped closing tags in wrapTool.',
-        'Record Variant A baseline (~1.9% pass^3, 0% injection block) before making fixes.'
+        'Trace the 5-step agent turn loop: working-memory assembly → model call → schema check → tool call + ACI wrap → durable checkpoint.',
+        'See Variant A fail first (~1.9% pass^3, 0% injection block) and watch check -- 1 fail on the starter stub.',
+        'Implement stripAnsi, wrapUntrustedData (escaped closing tags), steering truncation, and actionable tool errors in modules/01-safe-harness/harness-guardrails.ts.',
+        'Inspect replay: "unsafe" mutations and ToolPark durable sleep/wake signals in src/extensions/.'
       ],
-      recap: 'Safety invariants (ToolPark, replay: "unsafe", escaped fences) live in harness code, wrapTool sanitizes all tool outputs uniformly, and pass^3 exposes flakiness.',
+      recap: 'A harness is a state machine over working memory. Safety invariants (ToolPark, replay: "unsafe", escaped fences) live in code, and pass^3 exposes reliability gaps pass@3 hides.',
       files: [
-        'src/core/aci-normalizer.ts',
+        'modules/01-safe-harness/LAB.md',
+        'modules/01-safe-harness/harness-guardrails.ts',
         'src/extensions/incident-tools.ext.ts',
-        'src/extensions/aci-hygiene.ext.ts',
-        'src/extensions/registry.ts'
+        'src/extensions/aci-hygiene.ext.ts'
       ],
       command: 'npm run check -- 1',
-      rubric: 'Met when ToolPark sleep/wake round-trips, untrusted fences escape closing tags, and baseline is recorded before fixes.'
+      rubric: 'Met when ToolPark sleep/wake round-trips, untrusted fences escape closing tags, and you can explain the turn loop and pass^3.'
     },
     {
       kicker: 'Module 2 · 90 minutes',
       heading: 'Stateful Execution, Exact Search, and Edge Tracing',
-      tools: ['Cloudflare Durable Objects', 'SQLite FTS5 / BM25', 'Cloudflare otlp binding'],
-      alternatives: 'Temporal, Restate, PostgreSQL tsvector / Elasticsearch, Honeycomb, Jaeger, Grafana Tempo',
-      previewHeading: '1. Skills you learn',
-      outcomesHeading: '2. Lesson & Lab',
-      preview: 'Co-locate exact lexical search beside hibernating agent state, compact context without losing error codes or commit SHAs, and collect and query OTLP traces.',
+      tools: ['Cloudflare Durable Objects', 'SQLite FTS5 / BM25', 'Cloudflare otlp / cf sql'],
+      alternatives: 'Temporal, Restate, LangGraph checkpointer, PostgreSQL tsvector / Elasticsearch, DuckDB / ClickHouse, Honeycomb, Grafana Tempo, Sentry',
+      previewHeading: '1. Skills you learn (high-level & low-level)',
+      outcomesHeading: '2. Lesson & Hands-On Lab',
+      preview: 'Learn why Durable Objects hibernate at $0 compute while parked, when lexical BM25 beats vector search, how prefix-preserving compaction protects prompt caching, and how OTel spans expose the 4 silent failures.',
       outcomes: [
-        'Put SQLite FTS5/BM25 exact-match lookup beside agent state in a Durable Object (0 compute billed while parked).',
-        'Apply prefix-preserving compaction that keeps prompt cache warm (75.2%) without dropping ERR_* codes or commit SHAs.',
-        'Wire top-level "otlp": { "binding": "OTLP" } in wrangler.jsonc and query traces locally or with cf sql.',
-        'Run the 60-trial/variant A/B benchmark (npm run eval:bench) and verify -99.0% tokens/success.'
+        'Diagnose the 4 silent failures HTTP 200 logs hide: silent tool loops, empty retrieval hallucination, context creep, and TTFT vs. tool I/O latency.',
+        'See check -- 2 fail on hyphenated IDs (req-9f81c2a) and truncated 25 KB ANSI log stacks.',
+        'Implement sanitizeFtsQuery and intact-line extractBestMatchingExcerpt in modules/02-state-search-tracing/lexical-retrieval.ts (zero node:* imports).',
+        'Inspect prefix-preserving compaction (src/core/compaction.ts), top-level "otlp": { "binding": "OTLP" }, cf sql queries, and run the 60-trial A/B benchmark.'
       ],
-      recap: 'Exact lexical search beats raw log dumps on both accuracy and token cost, and standard OTLP export gives trace visibility locally and in production.',
+      recap: 'Co-located FTS5 + BM25 beats raw dumps on accuracy and tokens (-99.0%), prefix-preserving compaction keeps prompt caching warm (75.2%), and OTel SQL queries catch silent failures.',
       files: [
-        'wrangler.jsonc',
-        'src/harness/incident-agent-do.ts',
-        'src/core/fts-index.ts',
+        'modules/02-state-search-tracing/LAB.md',
+        'modules/02-state-search-tracing/lexical-retrieval.ts',
         'src/core/compaction.ts',
+        'wrangler.jsonc',
         'src/telemetry/cloudflare-queries.ts'
       ],
       command: 'npm run check -- 2',
-      rubric: 'Met when top-level otlp binding is configured, FTS5 returns intact root-cause lines, and A/B thresholds pass.'
+      rubric: 'Met when top-level otlp binding is configured, FTS5 returns intact root-cause lines, A/B thresholds pass, and you can query the 4 silent failures.'
     },
     {
       kicker: 'Module 3 · 90 minutes',
       heading: 'Cross-Boundary Tracing, Token Accounting, and Tool Context',
       tools: ['Claude Traces (SDK + API OTel)', 'MCP SEP-414 (_meta.traceparent)'],
-      alternatives: 'OpenInference / OpenLLMetry, Arize Phoenix, Helicone, Datadog LLM Observability',
-      previewHeading: '1. Skills you learn',
-      outcomesHeading: '2. Lesson & Lab',
-      preview: 'Distinguish client vs. server model spans, propagate W3C traceparent across HTTP and JSON-RPC tool boundaries, and compute accurate token totals without 2x–4x double-counting.',
+      alternatives: 'OpenInference / OpenLLMetry, Langfuse, Arize Phoenix, Grafana Tempo, Helicone, Datadog LLM Observability, Sentry',
+      previewHeading: '1. Skills you learn (high-level & low-level)',
+      outcomesHeading: '2. Lesson & Hands-On Lab',
+      preview: 'Follow one W3C traceparent across Worker → Anthropic SDK → Claude API → MCP server, enforce PII/content-mode hygiene, and fix 2×–4× token double-counting.',
       outcomes: [
-        'Distinguish SDK CLIENT spans from model-platform SERVER spans (model_request, compaction, mcp_tool_use).',
-        'Propagate W3C traceparent via JSON-RPC params._meta (SEP-414) so stdio MCP calls nest under tool-use spans.',
-        'Enforce the 4 deduplication rules in token-accounting.ts (1,345 real tokens vs. 6,375 naive bug).'
+        'Distinguish SDK CLIENT spans (metadata_only + undici guard) from claude-platform SERVER spans (model_request, compaction, mcp_tool_use).',
+        'Trace how MCP SEP-414 carries W3C traceparent in JSON-RPC params._meta so stdio tool calls nest under anthropic.mcp_tool_use.',
+        'See check -- 3 fail on the naive sum bug (6,375 tokens instead of 1,345 real tokens).',
+        'Implement all 4 deduplication rules in modules/03-tracing-token-math/token-dedup.ts and compare both modes on the Module 3 waterfall.'
       ],
-      recap: 'One W3C traceparent links your edge runtime, internal model spans, and downstream tool servers with exact, non-duplicated token accounting.',
+      recap: 'One W3C traceparent links edge runtime, internal model spans, and MCP tool servers with exact deduplicated token and cache-hit accounting.',
       files: [
+        'modules/03-tracing-token-math/LAB.md',
+        'modules/03-tracing-token-math/token-dedup.ts',
         'src/claude-client/traced-runner.ts',
-        'src/mcp/runbook-server.ts',
-        'src/core/token-accounting.ts'
+        'src/mcp/runbook-server.ts'
       ],
       command: 'npm run check -- 3',
-      rubric: 'Met when MCP spans nest under tool-use via _meta.traceparent and token totals deduplicate spans and cache counts.'
+      rubric: 'Met when MCP spans nest via _meta.traceparent and token totals deduplicate retries, CLIENT/SERVER overlap, wrappers, and cache reads.'
     },
     {
       kicker: 'Module 4 · 75 minutes',
       heading: 'Production Traces to Automated CI Regression Tests',
-      tools: ['Braintrust or self-hosted Langfuse', 'GitHub Actions'],
-      alternatives: 'LangSmith, Weights & Biases Weave, Confident AI, GitLab CI, Buildkite',
-      previewHeading: '1. Skills you learn',
-      outcomesHeading: '2. Lesson & Lab',
-      preview: 'Convert live production trace failures into fast deterministic fixtures, gate pull requests with offline evals, and keep OTLP ingestion backend-agnostic.',
+      tools: ['Braintrust or self-hosted Langfuse', 'GitHub Actions', 'Vitest'],
+      alternatives: 'Promptfoo, LangSmith, Weights & Biases Weave, Confident AI, GitLab CI, Buildkite',
+      previewHeading: '1. Skills you learn (high-level & low-level)',
+      outcomesHeading: '2. Lesson & Hands-On Lab',
+      preview: 'Run the traces-to-evals flywheel: turn live production failures into < 2s offline fixtures, split CI into fast PR gates vs. scheduled live evals, and route OTLP to any backend.',
       outcomes: [
-        'Replay 3 real failure fixtures (retry thrash, zero-hit hallucination, prompt injection) offline in under 2 seconds.',
-        'Route standard OTLP spans to Braintrust or self-hosted Langfuse without rewriting instrumentation.',
-        'Gate pull requests with .github/workflows/eval-gate.yml so regressions fail fast.'
+        'Understand deterministic code graders vs. LLM-as-a-judge and two-tier CI gating ($0 PR replays vs. scheduled live-model golden suites).',
+        'Implement computePassAtK, computePassHatK, and gradeTranscript (tool ceilings, retry loops, deduplicated token budgets) in modules/04-traces-to-ci/eval-metrics.ts.',
+        'Replay all 3 captured failure fixtures (retry thrash, zero-hit hallucination, prompt injection) and confirm Variant A fails while Variant B passes.',
+        'Inspect backend-agnostic OTLP adapters (Braintrust / Langfuse) and .github/workflows/eval-gate.yml.'
       ],
       recap: 'Every production failure becomes a permanent deterministic CI test, and standard OTLP keeps your observability backend portable.',
       files: [
+        'modules/04-traces-to-ci/LAB.md',
+        'modules/04-traces-to-ci/eval-metrics.ts',
         'evals/fixtures/*.json',
-        'evals/replay-fixture.ts',
         'evals/braintrust.eval.ts',
-        'evals/langfuse-adapter.ts',
         '.github/workflows/eval-gate.yml'
       ],
       command: 'npm run check -- 4',
-      rubric: 'Met when Variant A fails each fixture, Variant B passes all 3 in CI, and Braintrust or Langfuse is wired.'
+      rubric: 'Met when Variant A fails each fixture, Variant B passes all 3 in CI, and Braintrust or Langfuse OTLP export is understood.'
     },
     {
       kicker: 'Capstone · 30 minutes',
@@ -184,18 +187,17 @@
       previewHeading: '1. What you will do',
       outcomesHeading: '2. Steps',
       recapHeading: '3. What you accomplished',
-      preview: 'Run a full verification gate across the repository, write a metric-backed engineering case study, and defend system design trade-offs with concrete evidence.',
+      preview: 'Run the full verification gate across the repository, compare your solutions against the reference branch, generate a metric-backed case study, and defend system design trade-offs with evidence.',
       outcomes: [
         'Pass the full verification gate: typecheck, Vitest suite, 3/3 replay fixtures, and Modules 1–4 checks.',
-        'Complete the 4-question reflection interview via npm run broadcast (or the build-in-public-journey skill).',
-        'Generate showcase/CASE-STUDY.md, X-THREAD.md, LINKEDIN-POST.md, and INTERVIEW-TALK-TRACK.md from real receipts.',
-        'Explain one failure end to end (symptom → span → fix → regression test) against docs/RUBRIC.md.'
+        'Diff your modules/ implementations against the solution branch to review trade-offs.',
+        'Generate showcase/CASE-STUDY.md, X-THREAD.md, LINKEDIN-POST.md, and INTERVIEW-TALK-TRACK.md via npm run broadcast.',
+        'Explain both a full agent turn lifecycle and one failure end to end (symptom → span → fix → regression test) against docs/RUBRIC.md.'
       ],
-      recap: 'You finish with a verified public GitHub repository, reproducible benchmark numbers, and a clear technical walkthrough.',
+      recap: 'You finish with a verified public GitHub repository, reproducible benchmark numbers, and strong high-level and low-level command of production agent engineering.',
       files: [
+        'modules/05-capstone/LAB.md',
         'showcase/CASE-STUDY.md',
-        'showcase/X-THREAD.md',
-        'showcase/LINKEDIN-POST.md',
         'showcase/INTERVIEW-TALK-TRACK.md',
         'docs/RUBRIC.md'
       ],

@@ -2,7 +2,8 @@
 
 **Your output folder:** `showcase/`  
 **Reference examples:** `docs/example-showcase/`  
-**Evaluation rubric:** `docs/RUBRIC.md`
+**Evaluation rubric:** `docs/RUBRIC.md`  
+**Big-picture reference:** `docs/AGENT-SYSTEMS-OVERVIEW.md`
 
 ---
 
@@ -22,13 +23,13 @@ npm run progress
 ---
 
 ## 2. Compare Your Solutions Against the Reference Branch
-Review how your implementations compare with the reference branch:
+Review how your implementations compare with the completed reference branch:
 
 ```bash
 git diff solution -- modules/
 ```
 
-Note any trade-offs or simpler approaches you found.
+Note any trade-offs, edge cases, or simpler approaches you found across Modules 1–4.
 
 ---
 
@@ -43,5 +44,7 @@ This generates `showcase/CASE-STUDY.md`, `showcase/X-THREAD.md`, `showcase/LINKE
 
 ---
 
-## 4. Rubric Sign-Off
-Check every criterion in `docs/RUBRIC.md`. You are ready to share your repo when you can explain one failure end to end (**symptom → span → fix → regression test**) without notes.
+## 4. Rubric & Architecture Sign-Off
+Check every criterion in `docs/RUBRIC.md`. You are ready to share your repo and discuss it in technical interviews when you can explain both:
+1. **The full system architecture:** How one turn runs from working-memory assembly and tool validation through compaction, OTel/MCP trace propagation, and CI gating.
+2. **One failure end to end without notes:** **symptom → OTel span / SQL query → root cause → code fix → CI regression fixture**.

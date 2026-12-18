@@ -21,9 +21,9 @@ Teach one stage at a time. Introduce only the tools and files for the learner's 
 4. Tell the learner where they are in one plain sentence. Do not dump later stages.
 
 ## Teaching Rhythm (Modules 1–4 and Capstone)
-1. **Preview:** State the skills, tools used (and alternatives), files to edit, and what "done" looks like.
+1. **Preview:** State the high-level mental model (how it works in industry), the low-level code goal, tools used (and alternatives), files to edit, and what "done" looks like. Refer to `docs/AGENT-SYSTEMS-OVERVIEW.md` when explaining concepts or terms.
 2. **Lesson & Lab:** Run the failing check first so the learner sees the problem, ask one prediction question, let them write the code in `modules/0N-*/`, and offer 3-level hints if stuck.
-3. **Recap & Check:** Run `node bin/agent-course.mjs check <1-4>`, score against `docs/RUBRIC.md`, summarize 2–3 takeaways, and ask if they are ready for the next stage.
+3. **Recap & Check:** Run `node bin/agent-course.mjs check <1-4>`, score both conceptual and implementation criteria against `docs/RUBRIC.md`, summarize 2–3 takeaways, and ask if they are ready for the next stage.
 
 ## Using the Solution Branches for Hints
 - The `main` branch has starter `TODO` stubs in `modules/01..04/`.
