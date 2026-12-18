@@ -48,11 +48,11 @@ export function runProgress(ui: Ui, cwd = process.cwd()): ProgressReport {
 
   const stages: StageProgressSummary[] = [
     {
-      stage: "Stage 0",
-      title: "Setup",
+      stage: "Setup (Stage 0)",
+      title: "Prerequisite Environment Setup",
       status: s0Status,
       detail: `profile=${profileReady ? "ready" : "missing"}, doctor=${s0Doctor ? "passed" : "not run"}`,
-      nextCommand: !profileReady ? "npm run init" : "npm run doctor",
+      nextCommand: "npm run init",
     },
   ];
 

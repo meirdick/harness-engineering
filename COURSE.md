@@ -1,36 +1,28 @@
 # Harness Engineering: Building, Tracing, and Evaluating AI Agents
 
-**Time:** About 6 hours across 6 stages (Stage 0 + 4 modules + Capstone)  
-**How to read this:** Work one stage at a time. Each module covers the **high-level systems model** first (how harnesses, turns, compaction, tracing, and CI evals work across the industry), then goes **low-level into the code**, and ends with a hands-on lab where you see a check fail, build the fix, and verify the result.  
+**Time:** About 6 hours (4 modules + Capstone, plus a 2-minute Stage 0 setup prerequisite)  
+**How to read this:** Complete the 2-minute setup prerequisite once, then work through Modules 1–4 and the Capstone one stage at a time. Each module covers the **high-level systems model** first (how harnesses, turns, compaction, tracing, and CI evals work across the industry), then goes **low-level into the code**, and ends with a hands-on lab where you see a check fail, build the fix, and verify the result.  
 **Big-picture guide & glossary:** Read `docs/AGENT-SYSTEMS-OVERVIEW.md` at any time for a bird's-eye map of every component and term.
 
 ---
 
-## Stage 0: Setup (5 min)
+## Stage 0: Setup Prerequisite (2 min)
 
 ### What you will do
-Before touching agent code, make sure your local machine can run everything offline. You will install dependencies, save a local profile, and verify Node 22+, built-in SQLite FTS5, installed packages, and Wrangler config. No API keys are needed yet.
+Before starting Module 1, make sure your local machine can run everything offline. `npm run init` handles most of setup for you: it saves your local profile, runs `doctor` to verify Node 22+, built-in SQLite FTS5, installed packages, and Wrangler config (fixing common issues along the way), and offers to launch the local web guide. No API keys are needed yet.
 
 ### Steps
 1. Install dependencies:
    ```bash
    npm install
    ```
-2. Save your local profile in `.course/profile.json`:
+2. Run one-step setup:
    ```bash
    npm run init
    ```
-3. Run the environment check:
-   ```bash
-   npm run doctor
-   ```
-   **What you should see:** `PASS` for `node-runtime`, `node-sqlite-fts5`, `course-packages`, and `wrangler-otlp` (`0 FAIL`). Optional cloud keys show `INFO` until you need them later.
-4. *(Optional)* Start the local web guide:
-   ```bash
-   npm run ui
-   ```
-   Open `http://localhost:4310`. It opens directly to your current stage and tracks your progress in `.course/progress.json`.
-5. *(Optional)* Skim `docs/AGENT-SYSTEMS-OVERVIEW.md` if you want a quick map of how harnesses, turns, compaction, tracing, and CI evals fit together before starting Module 1.
+   **What it does:** Saves `.course/profile.json`, scaffolds `.dev.vars`, runs `doctor` automatically (offering to fix common issues), and asks whether to launch the local course guide UI at `http://localhost:4310` (default **Yes**).
+   *(You can also re-run `npm run doctor` or `npm run ui` standalone at any time.)*
+3. *(Optional)* Skim `docs/AGENT-SYSTEMS-OVERVIEW.md` if you want a quick map of how harnesses, turns, compaction, tracing, and CI evals fit together before starting Module 1.
 
 ---
 

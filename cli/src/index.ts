@@ -28,9 +28,9 @@ function printHelp(): void {
   process.stdout.write(`agent-course — Harness Engineering: Building, Tracing, and Evaluating AI Agents
 
 Commands:
-  init       Detect toolchain, collect opt-ins (.course/profile.json), scaffold .dev.vars
+  init       One-step setup: save profile, run doctor, fix common issues, and offer to start the UI
   doctor     Read-only environment, SQLite FTS5, package & OTLP binding checks
-  progress   Show saved progress across Stage 0, Modules 1-4, and Capstone (alias: status)
+  progress   Show saved progress across setup, Modules 1-4, and Capstone (alias: status)
   check      Verify Module 1-4 workproducts ([1|2|3|4|all])
   stuck      Progressive Level 1/2/3 diagnostics ([topic|module] [--reveal])
   broadcast  Generate Build-in-Public Case Study, X Thread, LinkedIn & Interview Talk Track
@@ -74,6 +74,7 @@ export async function runCli(rawArgs: string[], cwd = process.cwd()): Promise<nu
           ? true
           : undefined;
 
+      const portStr = getFlagValue(rawArgs, "--port");
       await runInit(
         ui,
         {
@@ -81,6 +82,9 @@ export async function runCli(rawArgs: string[], cwd = process.cwd()): Promise<nu
           track,
           journal,
           yes: hasFlag(rawArgs, "--yes"),
+          launchUi: hasFlag(rawArgs, "--ui"),
+          noUi: hasFlag(rawArgs, "--no-ui"),
+          port: portStr ? Number(portStr) : undefined,
         },
         cwd,
       );

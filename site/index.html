@@ -90,7 +90,7 @@
             A hands-on course for engineers who want AI agents that stay safe, fast, and debuggable in production. Build a stateful agent with code-enforced approvals, trace every call across Workers, Claude, and MCP with OpenTelemetry, and gate pull requests with sub-2s regression replays.
           </p>
           <div class="hero-cta">
-            <a class="btn btn-primary" href="#quickstart">Start Stage 0 (5 min)</a>
+            <a class="btn btn-primary" href="#quickstart">Quick Start (2 min)</a>
             <a class="btn btn-secondary" href="#inspector">Inspect Variant A vs. B</a>
             <a
               class="btn btn-ghost"
@@ -106,7 +106,7 @@
             </div>
             <div>
               <dt>Format</dt>
-              <dd>Stage 0 + 4 modules + Capstone (6 stages)</dd>
+              <dd>4 modules + Capstone (plus 2-min setup)</dd>
             </div>
             <div>
               <dt>Cost to run</dt>
@@ -265,34 +265,39 @@
           </p>
         </div>
 
+        <div class="prereq-bar" aria-label="Setup prerequisite">
+          <div class="prereq-copy">
+            <span class="pill">Prerequisite · Stage 0 (2 min)</span>
+            <p>
+              Requires <strong>Node 22+</strong> and a terminal — no API keys needed. Run <code>npm install &amp;&amp; npm run init</code> once to save your local profile, run environment checks (<code>doctor</code>) with auto-fixes, and launch the local course guide before Module 1.
+            </p>
+          </div>
+          <a class="btn btn-secondary btn-sm" href="#quickstart">Setup Commands ↓</a>
+        </div>
+
         <div class="stage-explorer">
-          <div class="stage-tabs" role="tablist" aria-label="Course stages">
+          <div class="stage-tabs" role="tablist" aria-label="Course modules">
             <button type="button" class="stage-tab is-active" role="tab" id="tab-stage-0" aria-selected="true" aria-controls="panel-stage" data-stage="0">
-              <span class="tab-code">Stage 0</span>
-              <span class="tab-title">Setup</span>
-              <span class="tab-time">5 min</span>
-            </button>
-            <button type="button" class="stage-tab" role="tab" id="tab-stage-1" aria-selected="false" aria-controls="panel-stage" data-stage="1">
               <span class="tab-code">Module 1</span>
               <span class="tab-title">Safe Harness &amp; Evals</span>
               <span class="tab-time">90 min</span>
             </button>
-            <button type="button" class="stage-tab" role="tab" id="tab-stage-2" aria-selected="false" aria-controls="panel-stage" data-stage="2">
+            <button type="button" class="stage-tab" role="tab" id="tab-stage-1" aria-selected="false" aria-controls="panel-stage" data-stage="1">
               <span class="tab-code">Module 2</span>
               <span class="tab-title">State, Search &amp; Tracing</span>
               <span class="tab-time">90 min</span>
             </button>
-            <button type="button" class="stage-tab" role="tab" id="tab-stage-3" aria-selected="false" aria-controls="panel-stage" data-stage="3">
+            <button type="button" class="stage-tab" role="tab" id="tab-stage-2" aria-selected="false" aria-controls="panel-stage" data-stage="2">
               <span class="tab-code">Module 3</span>
               <span class="tab-title">Tracing &amp; Token Math</span>
               <span class="tab-time">90 min</span>
             </button>
-            <button type="button" class="stage-tab" role="tab" id="tab-stage-4" aria-selected="false" aria-controls="panel-stage" data-stage="4">
+            <button type="button" class="stage-tab" role="tab" id="tab-stage-3" aria-selected="false" aria-controls="panel-stage" data-stage="3">
               <span class="tab-code">Module 4</span>
               <span class="tab-title">Traces to CI Evals</span>
               <span class="tab-time">75 min</span>
             </button>
-            <button type="button" class="stage-tab" role="tab" id="tab-stage-5" aria-selected="false" aria-controls="panel-stage" data-stage="5">
+            <button type="button" class="stage-tab" role="tab" id="tab-stage-4" aria-selected="false" aria-controls="panel-stage" data-stage="4">
               <span class="tab-code">Capstone</span>
               <span class="tab-title">Verify &amp; Showcase</span>
               <span class="tab-time">30 min</span>
@@ -300,54 +305,56 @@
           </div>
 
           <div class="stage-panel" id="panel-stage" role="tabpanel" aria-labelledby="tab-stage-0" tabindex="0">
-            <!-- Populated by script.js with initial fallback for Stage 0 -->
+            <!-- Populated by script.js with initial fallback for Module 1 -->
             <div class="stage-panel-head">
               <div>
-                <p class="mono-label" id="stage-kicker">Stage 0 · 5 minutes</p>
-                <h3 id="stage-heading">Local Environment Setup</h3>
+                <p class="mono-label" id="stage-kicker">Module 1 · 90 minutes</p>
+                <h3 id="stage-heading">Safe Harness Architecture and Eval-First Design</h3>
               </div>
               <div class="stage-tools" id="stage-tools" aria-label="Tools introduced">
-                <span class="pill">Node 22+</span>
-                <span class="pill">Built-in SQLite FTS5</span>
+                <span class="pill">Pi (@earendil-works/pi-durable)</span>
+                <span class="pill">Promptfoo</span>
               </div>
             </div>
 
             <div class="stage-body">
               <div class="stage-flow">
                 <div class="flow-block">
-                  <h4 id="stage-preview-heading">What you will do</h4>
-                  <p id="stage-preview">Install dependencies, save your local profile, and verify Node 22 built-in SQLite FTS5, packages, and Wrangler config before touching any agent code. No API keys required.</p>
+                  <h4 id="stage-preview-heading">1. Skills you learn (high-level &amp; low-level)</h4>
+                  <p id="stage-preview">Understand how an agent harness runs each turn as a state machine, why code guardrails beat prompt rules, and how to measure pass@3 vs. pass^3 before writing fixes.</p>
                 </div>
                 <div class="flow-block">
-                  <h4 id="stage-outcomes-heading">Steps</h4>
+                  <h4 id="stage-outcomes-heading">2. Lesson &amp; Hands-On Lab</h4>
                   <ul class="stage-list" id="stage-outcomes">
-                    <li>Install dependencies and save your local profile in <code>.course/profile.json</code>.</li>
-                    <li>Run <code>npm run doctor</code> to confirm <code>node-runtime</code>, <code>node-sqlite-fts5</code>, <code>course-packages</code>, and <code>wrangler-otlp</code> pass.</li>
-                    <li>Launch the local web guide (<code>npm run ui</code>) or start the coding-agent coach.</li>
+                    <li>Trace the 5-step agent turn loop across Model, Harness, and State &amp; Environment.</li>
+                    <li>See Variant A fail first (~1.9% pass^3, 0% injection block) and watch <code>check -- 1</code> fail on the starter stub.</li>
+                    <li>Implement ANSI stripping, escaped <code>&lt;untrusted_log_data&gt;</code> fences, and steering truncation in <code>modules/01-safe-harness/harness-guardrails.ts</code>.</li>
                   </ul>
                 </div>
-                <div class="flow-block" id="stage-recap-block" hidden>
+                <div class="flow-block" id="stage-recap-block">
                   <h4 id="stage-recap-heading">3. Recap &amp; Check</h4>
-                  <p id="stage-recap"></p>
+                  <p id="stage-recap">A harness is a state machine over working memory. Safety invariants (ToolPark, replay: "unsafe", escaped fences) live in code, and pass^3 exposes reliability gaps pass@3 hides.</p>
                 </div>
               </div>
 
               <div class="stage-meta">
-                <div class="meta-box" id="stage-alt-box" hidden>
+                <div class="meta-box" id="stage-alt-box">
                   <h4>Other tools in this space</h4>
-                  <p class="meta-note" id="stage-alternatives"></p>
+                  <p class="meta-note" id="stage-alternatives">LangGraph (SQLite/Postgres checkpointer), Anthropic Agent SDK, OpenAI Agents SDK, PydanticAI, Inspect AI, DeepEval</p>
                 </div>
                 <div class="meta-box">
                   <h4>Files for this stage</h4>
                   <ul class="file-list" id="stage-files">
-                    <li><code>.course/profile.json</code></li>
-                    <li><code>.course/progress.json</code></li>
+                    <li><code>modules/01-safe-harness/LAB.md</code></li>
+                    <li><code>modules/01-safe-harness/harness-guardrails.ts</code></li>
+                    <li><code>src/extensions/incident-tools.ext.ts</code></li>
+                    <li><code>src/extensions/aci-hygiene.ext.ts</code></li>
                   </ul>
                 </div>
                 <div class="meta-box">
                   <h4>Verification gate</h4>
-                  <pre class="cmd-inline"><code id="stage-command">npm run doctor</code></pre>
-                  <p class="meta-note" id="stage-rubric">Passes with <code>0 FAIL</code> across runtime, FTS5, packages, and Wrangler config.</p>
+                  <pre class="cmd-inline"><code id="stage-command">npm run check -- 1</code></pre>
+                  <p class="meta-note" id="stage-rubric">Met when ToolPark sleep/wake round-trips, untrusted fences escape closing tags, and you can explain the turn loop and pass^3.</p>
                 </div>
               </div>
             </div>
@@ -585,15 +592,15 @@
       <div class="container">
         <div class="qs-grid">
           <div class="qs-copy">
-            <p class="section-kicker">06 // Quick Start</p>
-            <h2>Run Stage 0 in 5 minutes.</h2>
+            <p class="section-kicker">06 // Quick Start (Prerequisite Setup)</p>
+            <h2>Finish setup in 2 minutes.</h2>
             <p class="section-sub">
-              Requirements: <strong>Node 22+</strong> and a terminal. Clone the repo, initialize your local profile, verify your environment, and open the local guide.
+              Requirements: <strong>Node 22+</strong> and a terminal. Clone the repo, install packages, and run <code>npm run init</code> — it handles the Stage 0 prerequisite setup for you before Module 1.
             </p>
             <ul class="qs-checklist">
-              <li><code>npm run init</code> saves your local profile in <code>.course/profile.json</code>.</li>
-              <li><code>npm run doctor</code> verifies Node 22 SQLite FTS5, packages, and Wrangler OTLP config.</li>
-              <li><code>npm run ui</code> opens the stage-by-stage workbench at <code>http://localhost:4310</code>.</li>
+              <li><code>npm run init</code> saves your local profile in <code>.course/profile.json</code> and scaffolds <code>.dev.vars</code>.</li>
+              <li>Automatically runs <code>doctor</code> (Node 22 SQLite FTS5, packages, Wrangler OTLP) and offers to fix common issues.</li>
+              <li>Prompts to launch the local stage-by-stage guide at <code>http://localhost:4310</code> (default <strong>Yes</strong>).</li>
               <li>Final verification gate: <code>npm run typecheck &amp;&amp; npm test &amp;&amp; npm run eval:replay &amp;&amp; npm run check</code>.</li>
             </ul>
           </div>
@@ -601,7 +608,7 @@
           <div class="terminal-card">
             <div class="terminal-bar">
               <span class="terminal-dots" aria-hidden="true"><i></i><i></i><i></i></span>
-              <span class="mono-label">bash — Stage 0</span>
+              <span class="mono-label">bash — Setup Prerequisite (Stage 0)</span>
               <button type="button" class="copy-btn" id="copy-quickstart" data-copy-target="quickstart-code">
                 Copy commands
               </button>
@@ -609,9 +616,7 @@
             <pre class="terminal-pre"><code id="quickstart-code">git clone https://github.com/meirdick/harness-engineering.git
 cd harness-engineering
 npm install
-npm run init
-npm run doctor
-npm run ui</code></pre>
+npm run init</code></pre>
             <p class="sr-only" id="copy-status" aria-live="polite"></p>
           </div>
         </div>

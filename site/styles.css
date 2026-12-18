@@ -678,6 +678,35 @@ a:hover {
   color: var(--ink-muted);
 }
 
+/* Prerequisite bar above curriculum */
+.prereq-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  flex-wrap: wrap;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--info);
+  border-radius: var(--radius-md);
+  padding: 14px 18px;
+  margin-bottom: 18px;
+}
+
+.prereq-copy {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  flex: 1 1 420px;
+}
+
+.prereq-copy p {
+  margin: 0;
+  font-size: 13.5px;
+  color: var(--ink-muted);
+}
+
 /* Stage Explorer */
 .stage-explorer {
   background: var(--surface);

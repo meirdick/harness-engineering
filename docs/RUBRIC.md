@@ -6,9 +6,9 @@ Run `npm run check -- <1-4>` for automated verification and `npm run progress` t
 
 ---
 
-## Stage 0: Setup
-- **Met:** Dependencies installed (`npm install`), local profile saved (`npm run init`), and `npm run doctor` exits with `0 FAIL` (`node-runtime`, `node-sqlite-fts5`, `course-packages`, `wrangler-otlp`).
-- **Evidence:** `npm run doctor` summary line + `.course/profile.json`.
+## Stage 0: Setup Prerequisite
+- **Met:** Dependencies installed (`npm install`), local setup completed (`npm run init` saves `.course/profile.json` and runs `doctor` with `0 FAIL` across `node-runtime`, `node-sqlite-fts5`, `course-packages`, `wrangler-otlp`).
+- **Evidence:** `npm run init` / `npm run doctor` summary line + `.course/profile.json`.
 
 ## Module 1: Safe Harness Architecture and Eval-First Design
 - **High-level understanding:**

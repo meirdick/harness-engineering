@@ -4,13 +4,13 @@ const STAGES = [
   {
     id: 0,
     key: "stage-0",
-    shortTitle: "Stage 0: Setup",
-    title: "Stage 0: Local Setup",
+    shortTitle: "Setup (Stage 0)",
+    title: "Setup Prerequisite (Stage 0)",
     headingMatch: /^##\s+Stage 0/i,
     tools: ["Node 22+", "npm run init", "npm run doctor"],
     steps: [
-      { id: "s0-init", label: "Initialize local profile (npm run init)", auto: "profile" },
-      { id: "s0-doctor", label: "Pass Environment Doctor check (npm run doctor)", auto: "step" },
+      { id: "s0-init", label: "Save local profile (npm run init)", auto: "profile" },
+      { id: "s0-doctor", label: "Pass environment check (run by npm run init / doctor)", auto: "step" },
     ],
   },
   {
@@ -495,7 +495,7 @@ function renderProgressView() {
     <div class="stat-tile">
       <div class="stat-label">Stages Completed</div>
       <div class="stat-val">${summary.completedStages} / ${STAGES.length}</div>
-      <div class="stat-delta">Stage 0 + Modules 1–4 + Capstone</div>
+      <div class="stat-delta">Setup + Modules 1–4 + Capstone</div>
     </div>
     <div class="stat-tile">
       <div class="stat-label">Checklist Steps</div>
@@ -1182,7 +1182,7 @@ function updateStageBanner() {
   const prevBtn = document.getElementById("btn-prev-stage");
   const nextBtn = document.getElementById("btn-next-stage");
 
-  if (kicker) kicker.textContent = stage.id === 0 ? "Getting Started" : stage.id === 5 ? "Final Stage" : `Module ${stage.id} of 4`;
+  if (kicker) kicker.textContent = stage.id === 0 ? "Setup Prerequisite" : stage.id === 5 ? "Capstone" : `Module ${stage.id} of 4`;
   if (title) title.textContent = stage.title;
   if (badge) {
     badge.className = `badge ${done ? "badge-pass" : "badge-warn"}`;

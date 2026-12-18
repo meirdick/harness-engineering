@@ -20,30 +20,28 @@ The course moves one stage at a time. You do not need paid API keys to run the c
 
 ---
 
-## Start Here (Stage 0: 5 minutes)
+## Prerequisites & Setup (Stage 0 · 2 minutes)
 
-You need **Node 22+** and a terminal.
+You need **Node 22+** and a terminal. Run setup once before starting Module 1:
 
 ```bash
 npm install
-npm run init      # saves your local profile in .course/profile.json
-npm run doctor    # checks Node 22 SQLite FTS5, packages, and Wrangler config
+npm run init      # saves .course/profile.json, runs doctor (fixing issues), and offers to launch the UI
 ```
 
 From there, pick how you want to work through the material:
 
-- **Local web guide (recommended):** Run `npm run ui` and open `http://localhost:4310`. It opens to your current stage, hides later tools until you reach them, and tracks your progress.
+- **Local web guide (recommended):** Press Enter when `npm run init` asks to launch the UI (or run `npm run ui` anytime) and open `http://localhost:4310`. It opens to your current module, hides later tools until you reach them, and tracks your progress.
 - **Coding-agent coach:** Open this repo in Claude Code, Codex, Antigravity, or Cursor and say *"Start the course"*. Canonical skills live in `.agents/skills/` (symlinked to `.claude/skills/`, with `CLAUDE.md` pointing to `AGENTS.md`).
-- **Plain markdown:** Open [COURSE.md](COURSE.md) and start with **Stage 0**.
+- **Plain markdown:** Open [COURSE.md](COURSE.md) and begin with **Module 1**.
 - **Big-picture guide & glossary:** Read [docs/AGENT-SYSTEMS-OVERVIEW.md](docs/AGENT-SYSTEMS-OVERVIEW.md) for a high-level walkthrough of how harnesses, agent turns, tool calls, compaction, retrieval, OpenTelemetry tracing, and CI evals fit together across the industry.
 
 ---
 
 ## Course Outline
 
-Each module teaches a transferable engineering skill first, then applies it with concrete tools (while noting common alternatives):
+The course is **4 modules + a Capstone** (after completing the 2-minute Stage 0 setup above). Each module teaches a transferable engineering skill first, then applies it with concrete tools (while noting common alternatives):
 
-- **Stage 0 — Setup:** Check Node 22+, built-in SQLite FTS5, installed packages, and Wrangler config (`npm run doctor`).
 - **Module 1 — Safe Harness Architecture and Eval-First Design:** Separate reads from writes, enforce approvals in code, fence untrusted output, and measure `pass@3` vs. `pass^3` (`npm run check -- 1`).
   *Tools used:* Pi, Promptfoo · *Alternatives:* LangGraph, OpenAI/Anthropic Agent SDKs, Inspect AI, DeepEval.
 - **Module 2 — Stateful Execution, Exact Search, and Edge Tracing:** Co-locate BM25 lexical search beside hibernating state, compact context without losing IDs, and collect OTLP traces (`npm run check -- 2`).
@@ -122,9 +120,9 @@ Run `npm run eval:bench` to reproduce these numbers locally (saved to `evals/rep
 ## Common Commands
 
 ```bash
-npm run init        # One-time setup (.course/profile.json)
-npm run doctor      # Check Node 22 SQLite FTS5, packages, and Wrangler config
-npm run progress    # Show saved progress across all 6 stages
+npm run init        # One-step setup: profile, doctor check + fixes, and optional UI launch
+npm run doctor      # Re-run Node 22 SQLite FTS5, packages, and Wrangler config checks
+npm run progress    # Show saved progress across setup, Modules 1–4, and Capstone
 npm run ui          # Open the stage-by-stage guide on http://localhost:4310
 npm run check -- 1  # Verify Module 1 (or 2, 3, 4, or omit for all)
 npm run stuck -- 1  # Show 3-level hints for Module 1

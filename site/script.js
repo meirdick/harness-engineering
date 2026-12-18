@@ -61,26 +61,8 @@
     });
   }
 
-  /* 3. Interactive Curriculum Stage Explorer */
+  /* 3. Interactive Curriculum Explorer (4 Modules + Capstone) */
   var STAGES = [
-    {
-      kicker: 'Stage 0 · 5 minutes',
-      heading: 'Local Environment Setup',
-      tools: ['Node 22+', 'Built-in SQLite FTS5'],
-      alternatives: '',
-      previewHeading: 'What you will do',
-      outcomesHeading: 'Steps',
-      preview: 'Install dependencies, save your local profile, and verify Node 22 built-in SQLite FTS5, packages, and Wrangler config before touching any agent code. Skim docs/AGENT-SYSTEMS-OVERVIEW.md if you want the bird\'s-eye architecture map first. No paid API keys required.',
-      outcomes: [
-        'Install dependencies and save your local profile in .course/profile.json.',
-        'Run npm run doctor to confirm node-runtime, node-sqlite-fts5, course-packages, and wrangler-otlp pass with 0 FAIL.',
-        'Open the local web guide (npm run ui) or start the coding-agent coach in Claude Code, Codex, or Antigravity.'
-      ],
-      recap: '',
-      files: ['.course/profile.json', '.course/progress.json', 'docs/AGENT-SYSTEMS-OVERVIEW.md'],
-      command: 'npm run doctor',
-      rubric: 'Passes with 0 FAIL across runtime, FTS5, packages, and Wrangler OTLP config.'
-    },
     {
       kicker: 'Module 1 · 90 minutes',
       heading: 'Safe Harness Architecture and Eval-First Design',
