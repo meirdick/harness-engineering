@@ -1,0 +1,15 @@
+# Copy to .dev.vars for local Wrangler / CLI runs (never commit .dev.vars!)
+ANTHROPIC_API_KEY=sk-ant-replace-me
+
+# Cloudflare non-interactive auth for `cf` CLI & CI
+# CLOUDFLARE_API_TOKEN=replace-me
+# CLOUDFLARE_ACCOUNT_ID=replace-me
+
+# Track A: Braintrust OTLP + Evals
+# BRAINTRUST_API_KEY=sk-bt-replace-me
+# BRAINTRUST_PARENT=project_name:incident-triage-agent
+
+# Track B: Self-hosted Langfuse OTLP + Evals
+# LANGFUSE_BASE_URL=http://localhost:3000
+# LANGFUSE_PUBLIC_KEY=pk-lf-replace-me
+# LANGFUSE_SECRET_KEY=sk-lf-replace-me

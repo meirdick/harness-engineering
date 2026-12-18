@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Production AI Agent Engineering — Course Reader &amp; Workbench</title>
+  <meta name="description" content="Interactive editorial course reader, OTel span waterfall explorer, Doctor &amp; Module workproduct verifier, A/B benchmark lab, and Build-in-Public studio." />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-kicker">Field Manual &amp; Workbench</span>
+        <h1 class="brand-title">Production AI Agent Engineering</h1>
+      </div>
+      <div class="topbar-actions">
+        <span id="status-summary-pill" class="meta-chip" aria-live="polite">Loading status...</span>
+        <button id="btn-theme-toggle" class="btn btn-subtle" type="button" aria-label="Toggle color theme">
+          Dark Theme
+        </button>
+      </div>
+    </div>
+    <nav class="tabbar" role="tablist" aria-label="Workbench sections">
+      <button id="nav-course" class="tab-btn active" type="button" role="tab" aria-selected="true" data-tab="course">
+        Course &amp; Trace Waterfall
+      </button>
+      <button id="nav-doctor" class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="doctor">
+        Doctor &amp; Checks
+      </button>
+      <button id="nav-bench" class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="bench">
+        A/B Benchmark &amp; Replay
+      </button>
+      <button id="nav-broadcast" class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="broadcast">
+        Build-in-Public Studio
+      </button>
+    </nav>
+  </header>
+
+  <main class="workspace">
+    <!-- TAB 1: Course Reader & Interactive OTel Waterfall -->
+    <section id="tab-course" class="tab-panel active" role="tabpanel" aria-labelledby="nav-course">
+      <div class="editorial-grid">
+        <aside class="toc-rail" aria-label="Curriculum outline">
+          <div class="rail-box">
+            <h2 class="rail-heading">Curriculum</h2>
+            <ul id="course-toc" class="toc-list"></ul>
+          </div>
+          <div class="rail-box">
+            <h2 class="rail-heading">Module Progress</h2>
+            <div id="course-progress-mini" class="mini-progress"></div>
+          </div>
+        </aside>
+
+        <div class="reading-column">
+          <article class="panel waterfall-panel" aria-label="Interactive OpenTelemetry Span Waterfall">
+            <div class="panel-head">
+              <div>
+                <h2 class="panel-title">Interactive Stitched Trace Waterfall</h2>
+                <p class="panel-sub">
+                  Cloudflare DO + Anthropic SDK (<code>CLIENT</code>) + Claude API (<code>SERVER</code>) + MCP SEP-414 (<code>_meta.traceparent</code>)
+                </p>
+              </div>
+              <div class="seg-toggle" role="group" aria-label="Token counting mode">
+                <button id="btn-math-dedupe" class="seg-btn active" type="button">Deduplicated Accounting</button>
+                <button id="btn-math-naive" class="seg-btn" type="button">Naive Sum (2x Bug)</button>
+              </div>
+            </div>
+            <div id="waterfall-rows" class="waterfall-list"></div>
+            <div id="waterfall-accounting" class="accounting-bar"></div>
+          </article>
+
+          <article id="course-reader-content" class="prose" aria-live="polite">
+            <p class="muted">Loading COURSE.md...</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: Doctor, Opt-ins, Workproduct Checks & Stuck Helper -->
+    <section id="tab-doctor" class="tab-panel" role="tabpanel" aria-labelledby="nav-doctor" hidden>
+      <div class="two-col">
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h2 class="panel-title">Workspace Opt-Ins &amp; Profile</h2>
+              <p class="panel-sub">Persisted locally in <code>.course/profile.json</code></p>
+            </div>
+          </div>
+          <form id="profile-form" class="form-stack">
+            <label class="field">
+              <span>Builder / GitHub Handle</span>
+              <input id="input-handle" type="text" placeholder="meirdick" />
+            </label>
+            <label class="field">
+              <span>Observability Backend Track</span>
+              <select id="select-track">
+                <option value="braintrust">Braintrust (OTLP + autoevals)</option>
+                <option value="langfuse">Langfuse (Self-Hosted MIT OTLP)</option>
+                <option value="local">Local Collector / Offline Only</option>
+              </select>
+            </label>
+            <label class="checkbox-field">
+              <input id="check-journal" type="checkbox" />
+              <span>Opt in to Build-in-Public milestone journaling (<code>.course/journey.json</code>)</span>
+            </label>
+            <div class="form-row">
+              <button id="btn-save-profile" class="btn btn-primary" type="submit">Save Opt-Ins</button>
+              <span id="profile-save-msg" class="muted"></span>
+            </div>
+          </form>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h2 class="panel-title">Environment Doctor</h2>
+              <p class="panel-sub">Read-only verification of Node 22 SQLite FTS5, packages &amp; Wrangler OTLP binding</p>
+            </div>
+            <button id="btn-run-doctor" class="btn btn-primary" type="button">Run Doctor</button>
+          </div>
+          <div id="doctor-results" class="results-table-wrap">
+            <p class="muted">Click <strong>Run Doctor</strong> to inspect your environment.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <h2 class="panel-title">Module 1–4 Workproduct Verifier</h2>
+            <p class="panel-sub">Executes real Pi ToolPark sleep/wake, SQLite FTS5 BM25, SEP-414 span nesting, and OTel replay assertions</p>
+          </div>
+          <div class="btn-group">
+            <button id="btn-check-all" class="btn btn-primary" type="button">Verify All Modules</button>
+            <button id="btn-check-1" class="btn btn-subtle" type="button" data-check="1">Mod 1</button>
+            <button id="btn-check-2" class="btn btn-subtle" type="button" data-check="2">Mod 2</button>
+            <button id="btn-check-3" class="btn btn-subtle" type="button" data-check="3">Mod 3</button>
+            <button id="btn-check-4" class="btn btn-subtle" type="button" data-check="4">Mod 4</button>
+          </div>
+        </div>
+        <div id="check-results" class="check-cards">
+          <p class="muted">Run verification to record module completion in <code>.course/progress.json</code>.</p>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <h2 class="panel-title">Diagnostic Unblocker (Stuck?)</h2>
+            <p class="panel-sub">Progressive Level 1 &rarr; Level 2 &rarr; Level 3 reference fixes for common traps</p>
+          </div>
+          <div class="btn-group">
+            <select id="select-stuck-topic" aria-label="Select pitfall topic">
+              <option value="">All / Auto-detect from failures</option>
+              <option value="double-tokens">double-tokens (Claude 2x token spend)</option>
+              <option value="undici">undici (Duplicate traceparent header)</option>
+              <option value="cf-sql">cf-sql (Cloudflare SQL dataset rules)</option>
+              <option value="pi-migration">pi-migration (Dec 2026 OTLP binding)</option>
+              <option value="fts5">fts5 (SQLite FTS5 &amp; DQS=0)</option>
+              <option value="tool-park">tool-park (Pi ToolPark sleep/signal)</option>
+              <option value="mcp-traceparent">mcp-traceparent (SEP-414 _meta)</option>
+            </select>
+            <label class="checkbox-inline">
+              <input id="check-stuck-reveal" type="checkbox" />
+              <span>Reveal Level 3 fix</span>
+            </label>
+            <button id="btn-run-stuck" class="btn btn-subtle" type="button">Get Hints</button>
+          </div>
+        </div>
+        <div id="stuck-results" class="stuck-list"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: A/B Benchmark & Trace Fixture Replay -->
+    <section id="tab-bench" class="tab-panel" role="tabpanel" aria-labelledby="nav-bench" hidden>
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <h2 class="panel-title">A/B Benchmark Scorecard (20 Balanced Tasks &times; 3 Trials = 60 Runs/Variant)</h2>
+            <p class="panel-sub">Compares Variant A (raw unnormalized dumps) against Variant B (SQLite FTS5 + Pi ACI + Compaction + ToolPark + SEP-414)</p>
+          </div>
+          <button id="btn-run-bench" class="btn btn-primary" type="button">Run A/B Benchmark</button>
+        </div>
+        <div id="bench-results" aria-live="polite">
+          <p class="muted">Loading latest benchmark scorecard...</p>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <h2 class="panel-title">Deterministic Production Trace Fixture Replays</h2>
+            <p class="panel-sub">Replays sanitized OTel failure traces offline from <code>evals/fixtures/*.json</code></p>
+          </div>
+          <button id="btn-run-replay" class="btn btn-primary" type="button">Replay 3 Trace Fixtures</button>
+        </div>
+        <div id="replay-results" class="replay-grid">
+          <p class="muted">Click <strong>Replay 3 Trace Fixtures</strong> to verify regressions stay fixed.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: Build-in-Public Studio -->
+    <section id="tab-broadcast" class="tab-panel" role="tabpanel" aria-labelledby="nav-broadcast" hidden>
+      <div class="two-col">
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h2 class="panel-title">Socratic Reflection Prompts</h2>
+              <p class="panel-sub">Grounded in your real git commits, <code>.course/progress.json</code>, and A/B numbers</p>
+            </div>
+          </div>
+          <form id="broadcast-form" class="form-stack">
+            <label class="field">
+              <span>1. Which assumption broke once you inspected the trace waterfall?</span>
+              <textarea id="ans-broken" rows="3"></textarea>
+            </label>
+            <label class="field">
+              <span>2. How do you explain the metric trade-off behind your A/B benchmark?</span>
+              <textarea id="ans-tradeoff" rows="3"></textarea>
+            </label>
+            <label class="field">
+              <span>3. How did Pi extension composition change your harness mental model?</span>
+              <textarea id="ans-mental" rows="3"></textarea>
+            </label>
+            <label class="field">
+              <span>4. What was the hardest debugging puzzle you solved?</span>
+              <textarea id="ans-blocker" rows="3"></textarea>
+            </label>
+            <div class="form-row">
+              <button id="btn-generate-broadcast" class="btn btn-primary" type="submit">
+                Generate &amp; Save to showcase/
+              </button>
+              <span id="broadcast-status" class="muted"></span>
+            </div>
+          </form>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h2 class="panel-title">Generated Showcase Preview</h2>
+              <p class="panel-sub">Saved to <code>showcase/</code> for GitHub, X, LinkedIn &amp; interviews</p>
+            </div>
+            <button id="btn-copy-showcase" class="btn btn-subtle" type="button">Copy Active Draft</button>
+          </div>
+          <div class="seg-toggle" role="tablist" aria-label="Showcase output format">
+            <button id="btn-art-case" class="seg-btn active" type="button" data-artifact="caseStudy">Case Study</button>
+            <button id="btn-art-x" class="seg-btn" type="button" data-artifact="xThread">X Thread</button>
+            <button id="btn-art-li" class="seg-btn" type="button" data-artifact="linkedInPost">LinkedIn</button>
+            <button id="btn-art-int" class="seg-btn" type="button" data-artifact="interviewTalkTrack">Interview Prep</button>
+          </div>
+          <pre id="showcase-preview" class="code-preview">Click "Generate &amp; Save to showcase/" to draft grounded artifacts from your repo receipts.</pre>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="/app.js"></script>
+</body>
+</html>

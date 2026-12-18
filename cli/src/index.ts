@@ -1,0 +1,140 @@
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { runBroadcast, type ReflectionAnswers } from "./commands/broadcast.js";
+import { runCheck } from "./commands/check.js";
+import { runDoctor } from "./commands/doctor.js";
+import { runInit } from "./commands/init.js";
+import { runStuck } from "./commands/stuck.js";
+import { toFailedLine } from "./errors.js";
+import type { ObservabilityTrack } from "./state.js";
+import { makeUi } from "./ui.js";
+import { startUiServer } from "./ui-server.js";
+
+function getFlagValue(args: string[], flag: string): string | undefined {
+  const idx = args.indexOf(flag);
+  if (idx >= 0 && idx + 1 < args.length) return args[idx + 1];
+  const prefix = `${flag}=`;
+  const found = args.find((a) => a.startsWith(prefix));
+  return found ? found.slice(prefix.length) : undefined;
+}
+
+function hasFlag(args: string[], flag: string): boolean {
+  return args.includes(flag);
+}
+
+function printHelp(): void {
+  process.stdout.write(`agent-course — Production AI Agent Engineering DX & Workbench
+
+Commands:
+  init       Detect toolchain, collect opt-ins (.course/profile.json), scaffold .dev.vars
+  doctor     Read-only environment, SQLite FTS5, package & OTLP binding checks
+  check      Verify Module 1-4 workproducts ([1|2|3|4|all])
+  stuck      Progressive Level 1/2/3 diagnostics ([topic|module] [--reveal])
+  broadcast  Generate Build-in-Public Case Study, X Thread, LinkedIn & Interview Talk Track
+  ui         Launch the Editorial Course Reader & Companion Workbench (default port 4310)
+
+Global Flags:
+  --json               Emit machine-readable JSON only to stdout
+  --non-interactive    Skip TTY prompts and use defaults / explicit flags
+  --help, -h           Show this help message
+`);
+}
+
+export async function runCli(rawArgs: string[], cwd = process.cwd()): Promise<number> {
+  const json = hasFlag(rawArgs, "--json");
+  const nonInteractive = hasFlag(rawArgs, "--non-interactive");
+  const ui = makeUi({ json, nonInteractive });
+
+  const positional = rawArgs.filter(
+    (arg, idx) =>
+      !arg.startsWith("-") &&
+      !["--handle", "--track", "--port", "--answers-json"].includes(rawArgs[idx - 1] ?? ""),
+  );
+  const cmd = positional[0] ?? "help";
+
+  if (cmd === "help" || hasFlag(rawArgs, "--help") || hasFlag(rawArgs, "-h")) {
+    printHelp();
+    return 0;
+  }
+
+  try {
+    if (cmd === "init") {
+      const trackArg = getFlagValue(rawArgs, "--track");
+      const track: ObservabilityTrack | undefined =
+        trackArg === "braintrust" || trackArg === "langfuse" || trackArg === "local"
+          ? trackArg
+          : undefined;
+      const journal = hasFlag(rawArgs, "--no-journal")
+        ? false
+        : hasFlag(rawArgs, "--journal")
+          ? true
+          : undefined;
+
+      await runInit(
+        ui,
+        {
+          handle: getFlagValue(rawArgs, "--handle"),
+          track,
+          journal,
+          yes: hasFlag(rawArgs, "--yes"),
+        },
+        cwd,
+      );
+      return 0;
+    }
+
+    if (cmd === "doctor") {
+      const report = await runDoctor(ui, cwd);
+      return report.ok ? 0 : 1;
+    }
+
+    if (cmd === "check") {
+      const sub = positional[1] ?? "all";
+      const valid = sub === "1" || sub === "2" || sub === "3" || sub === "4" || sub === "all" ? sub : "all";
+      const out = await runCheck(ui, valid, cwd);
+      return out.ok ? 0 : 1;
+    }
+
+    if (cmd === "stuck") {
+      const topic = positional[1];
+      runStuck(ui, { topic, reveal: hasFlag(rawArgs, "--reveal") }, cwd);
+      return 0;
+    }
+
+    if (cmd === "broadcast") {
+      const answersPath = getFlagValue(rawArgs, "--answers-json");
+      let answers: Partial<ReflectionAnswers> | undefined;
+      if (answersPath) {
+        answers = JSON.parse(readFileSync(resolve(cwd, answersPath), "utf8")) as Partial<ReflectionAnswers>;
+      }
+      await runBroadcast(ui, { answers }, cwd);
+      return 0;
+    }
+
+    if (cmd === "ui") {
+      const portStr = getFlagValue(rawArgs, "--port");
+      const port = portStr ? Number(portStr) : 4310;
+      const srv = await startUiServer({ port, cwd });
+      ui.out(`Course Companion UI running at http://${srv.host}:${srv.port}`);
+      ui.out("Press Ctrl+C to stop.");
+      await new Promise<void>((resolveStop) => {
+        const stop = () => {
+          void srv.close().then(() => resolveStop());
+        };
+        process.once("SIGINT", stop);
+        process.once("SIGTERM", stop);
+      });
+      return 0;
+    }
+
+    ui.warn(`Unknown command '${cmd}'. Run with --help to see available commands.`);
+    return 1;
+  } catch (err) {
+    if (json) {
+      ui.result({ ok: false, error: toFailedLine(err) });
+    } else {
+      process.stderr.write(`error: ${toFailedLine(err)}\n`);
+    }
+    return 1;
+  }
+}

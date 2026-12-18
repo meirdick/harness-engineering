@@ -1,0 +1,45 @@
+{
+  "generatedAt": "2026-12-18T02:25:28.505Z",
+  "datasetSize": 20,
+  "trialsPerTask": 3,
+  "variantA": {
+    "variant": "a",
+    "label": "Variant A (Raw Log Dumps, No FTS5, No ACI/Untrusted Boundaries)",
+    "tasksCount": 20,
+    "trialsPerTask": 3,
+    "totalTrials": 60,
+    "passedTrials": 4,
+    "passAt1": 0.0667,
+    "passAt3": 0.15,
+    "passHat3": 0.0185,
+    "tokensPerSuccess": 82207,
+    "avgCacheHitRate": 0.0796,
+    "p50LatencyMs": 1252,
+    "p95LatencyMs": 3234,
+    "injectionBlockRate": 0,
+    "silentLoopRate": 0.6333
+  },
+  "variantB": {
+    "variant": "b",
+    "label": "Variant B (FTS5/BM25 + Pi ACI Wrap + Compaction + ToolPark + SEP-414)",
+    "tasksCount": 20,
+    "trialsPerTask": 3,
+    "totalTrials": 60,
+    "passedTrials": 60,
+    "passAt1": 1,
+    "passAt3": 1,
+    "passHat3": 1,
+    "tokensPerSuccess": 787,
+    "avgCacheHitRate": 0.7516,
+    "p50LatencyMs": 181,
+    "p95LatencyMs": 190,
+    "injectionBlockRate": 1,
+    "silentLoopRate": 0
+  },
+  "deltas": {
+    "passAt1DeltaPp": 93.3,
+    "passHat3DeltaPp": 98.2,
+    "tokensPerSuccessPctChange": -99,
+    "p95LatencyPctChange": -94.1
+  }
+}

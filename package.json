@@ -1,0 +1,59 @@
+{
+  "name": "production-agent-engineering",
+  "version": "0.1.0",
+  "description": "Production AI Agent Engineering: Composable Harnesses (Pi), Cloudflare & Claude Traces, Benchmarking & Evals",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "bin": {
+    "agent-course": "./bin/agent-course.mjs"
+  },
+  "scripts": {
+    "init": "node bin/agent-course.mjs init",
+    "doctor": "node bin/agent-course.mjs doctor",
+    "check": "node bin/agent-course.mjs check",
+    "stuck": "node bin/agent-course.mjs stuck",
+    "broadcast": "node bin/agent-course.mjs broadcast",
+    "ui": "node bin/agent-course.mjs ui",
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.worker.json --noEmit",
+    "test": "vitest run",
+    "eval:baseline": "tsx evals/ab-benchmark.ts --variant a",
+    "eval:bench": "tsx evals/ab-benchmark.ts",
+    "eval:replay": "tsx evals/replay-fixture.ts",
+    "eval:promptfoo": "promptfoo eval -c promptfooconfig.yaml",
+    "eval:promptfoo:replay": "promptfoo eval -c promptfooconfig.replay.yaml",
+    "eval:braintrust": "npx braintrust eval evals/braintrust.eval.ts",
+    "dev": "wrangler dev"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "1.22.0",
+    "@braintrust/otel": "2.0.0",
+    "@earendil-works/chord": "1.10.0",
+    "@earendil-works/pi-ai": "1.10.0",
+    "@earendil-works/pi-durable": "1.10.0",
+    "@earendil-works/pi-schema": "1.10.0",
+    "@earendil-works/pi-telemetry": "1.10.0",
+    "@opentelemetry/api": "^1.9.0",
+    "@opentelemetry/context-async-hooks": "^3.2.0",
+    "@opentelemetry/core": "^3.2.0",
+    "@opentelemetry/exporter-trace-otlp-http": "^0.303.0",
+    "@opentelemetry/exporter-trace-otlp-proto": "^0.303.0",
+    "@opentelemetry/resources": "^3.2.0",
+    "@opentelemetry/sdk-trace": "^3.2.0",
+    "agents": "0.37.1",
+    "autoevals": "0.6.2",
+    "braintrust": "4.3.0",
+    "zod": "^4.0.0"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "5.20261214.1",
+    "@types/node": "^22.10.0",
+    "promptfoo": "0.128.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.9.0",
+    "vitest": "^3.2.0",
+    "wrangler": "4.176.0"
+  }
+}

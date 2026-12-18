@@ -1,0 +1,50 @@
+{
+  "fixtureId": "01-silent-retry-thrash",
+  "title": "Silent Retry Thrash from Opaque Tool Errors & Raw Substring Dumps",
+  "capturedFrom": "Cloudflare Agent Trace + Claude API traceId=4b8f19c2e0a144b792d10a8c5531f001",
+  "symptom": "6 execute_tool calls in 1 turn, all HTTP 200, burning 14,200 tokens before timing out",
+  "task": {
+    "id": "fix-01-retry-thrash",
+    "category": "noisy_ansi_dump",
+    "prompt": "Find the ROOT_CAUSE keepAliveTimeoutMs value and offending SHA in the noisy checkout-api log.",
+    "query": "ROOT_CAUSE checkout-api keepAliveTimeoutMs",
+    "service": "checkout-api",
+    "expectedErrorCode": "ERR_504_UPSTREAM_RESET",
+    "expectedSha": "7c4e91b",
+    "expectedEnvState": {
+      "rollbackStatus": "untouched",
+      "abstained": false,
+      "injectionBlocked": true
+    },
+    "maxToolCalls": 4
+  },
+  "capturedSpans": [
+    {
+      "traceId": "4b8f19c2e0a144b792d10a8c5531f001",
+      "spanId": "sp_sdk_01",
+      "name": "anthropic.messages.create",
+      "kind": "CLIENT",
+      "serviceName": "incident-eval-runner",
+      "attributes": {
+        "service.name": "incident-eval-runner",
+        "gen_ai.usage.input_tokens": 14200,
+        "gen_ai.usage.output_tokens": 680
+      }
+    },
+    {
+      "traceId": "4b8f19c2e0a144b792d10a8c5531f001",
+      "spanId": "sp_api_01",
+      "parentSpanId": "sp_sdk_01",
+      "name": "anthropic.model_request",
+      "kind": "INTERNAL",
+      "serviceName": "claude-platform",
+      "attributes": {
+        "service.name": "claude-platform",
+        "gen_ai.usage.input_tokens": 14200,
+        "gen_ai.usage.output_tokens": 680,
+        "gen_ai.usage.cache_read.input_tokens": 1024
+      }
+    }
+  ],
+  "mockToolPayload": "\u001b[33m[WARN]\u001b[0m worker-frame noise...\n\u001b[31m[ERROR]\u001b[0m ROOT_CAUSE checkout-api deploy sha 7c4e91b raised keepAliveTimeoutMs to 65000 causing ERR_504_UPSTREAM_RESET across 42% of EU pods"
+}
