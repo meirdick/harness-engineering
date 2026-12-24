@@ -1,62 +1,47 @@
-# Module 2 Lab: Stateful Execution, Exact Search, and Edge Tracing
+# Module 2 Flight-Simulator Lab: State Substrate — Search, Compaction & Edge Tracing
 
-**Your workspace file:** `modules/02-state-search-tracing/lexical-retrieval.ts`  
-**Supporting files to read:** `src/core/fts-index.ts`, `src/core/compaction.ts`, `wrangler.jsonc`, `src/harness/incident-agent-do.ts`, `src/telemetry/cloudflare-queries.ts`  
-**Big-picture reference:** `docs/AGENT-SYSTEMS-OVERVIEW.md`
-
----
-
-## 0. How This Piece Fits In (High-Level & Low-Level)
-- **3-part model layer (`State & Environment` + `Harness` spans):** Module 2 shapes **State & Environment** (hibernating DO SQLite, exact FTS5 search, prefix-preserving compaction) and instruments where the **Harness** calls the **Model** (`chat`) vs. **Environment** (`execute_tool`).
-- **Why Durable Objects + local SQLite:** Waiting 40 minutes for human rollback sign-off shouldn't burn compute. `PiHarness` stores `pi_*` checkpoints in the Durable Object's local SQLite right beside `incident_logs_fts` and hibernates at `$0` compute while parked.
-- **Why lexical BM25 beats raw dumps and vector search here:** Raw 25 KB dumps cause quadratic token growth and slice error lines; vector embeddings blur exact codes (`ERR_504_UPSTREAM_RESET`, `req-9f81c2a`, `7c4e91b`). SQLite FTS5 + BM25 gives sub-millisecond exact lookups.
-- **Watch out for FTS5 + SQLite edge cases:** Unquoted hyphens in FTS5 (`req-9f81c2a`) parse as `req NOT 9f81c2a`! Quote sanitized tokens (`"req-9f81c2a"`). Also keep zero `node:*` imports in this folder so it compiles for Cloudflare Workers, and use single quotes `'...'` in SQL (`DQS=0`).
-- **Prefix-preserving compaction (`src/core/compaction.ts`):** When context hits 70% of budget, collapse middle turns into `<compacted_working_memory>` with pinned `ERR_*`/SHA identifiers—never mutate leading `role === "system"` messages so prompt caching stays warm.
-- **Edge tracing & the 4 silent failures:** Top-level `"otlp": { "binding": "OTLP" }` emits `invoke_agent`, `chat`, and `execute_tool` spans so Local Explorer and `cf sql query` expose silent tool loops, empty retrieval, context creep, and TTFT vs. tool I/O latency.
+**Files to fix:** `modules/02-state-search-tracing/lexical-retrieval.ts` & `modules/02-state-search-tracing/context-compactor.ts`  
+**AI Coach:** Run `npm run coach` (or `npm run coach -- stuck` / `npm run coach -- recap`)  
+**Reference files:** `src/core/fts-index.ts`, `wrangler.jsonc`, `src/harness/incident-agent-do.ts`, `src/telemetry/cloudflare-queries.ts`
 
 ---
 
-## 1. Before You Write Code: See What Fails
-Run the Module 2 check first:
+## 1. Observe the Live Symptoms (Working-but-Flawed Baseline)
+Run the live crash-dump scenario and Module 2 diagnostics:
 
 ```bash
+npm run demo -- noisy-thrash
 npm run check -- 2
 ```
 
-**Expected before your fix:** FTS5 search fails on hyphenated IDs (like `req-9f81c2a`) or returns truncated snippets that miss the root-cause line in 25 KB ANSI logs.
+**What is broken in the naive baseline:**
+1. **`lexical-retrieval.ts`:** Passes unquoted punctuation/hyphens (`req-9f81c2a`, `checkout-api:504`) directly into SQLite FTS5 `MATCH ?` (triggering syntax errors or `NOT` clauses) and slices only line `0` of 25 KB stack dumps—missing the real `ERR_*` root-cause line in the middle!
+2. **`context-compactor.ts`:** Uses naive sliding-window `.slice(-preserveRecent)`, **dropping `messages[0]` (`role === "system"`)** (destroying prompt-cache hit rate!) and dropping `ERR_*` / commit SHAs from middle turns. Meanwhile `detectSilentFailures()` misses all 4 HTTP-200 silent failures.
 
 ---
 
-## 2. What You Build
-Open `modules/02-state-search-tracing/lexical-retrieval.ts` and implement:
-1. **`sanitizeFtsQuery(rawQuery, operator)`**:
-   - Split on whitespace, strip surrounding quotes, keep tokens containing `[a-zA-Z0-9_]`.
-   - Escape any internal double quotes (`""`) and wrap each token in double quotes (`"req-9f81c2a"`).
-   - Join with `" OR "` when `operator === "OR"`, otherwise `" "`.
-2. **`extractBestMatchingExcerpt(message, rawQuery, fallbackSnippet)`**:
-   - Split `message` into non-empty trimmed lines.
-   - Score each line: `+2` for each query term it contains (case-insensitive) and `+1` if it contains a high-signal marker (`ERR_*`, `ROOT_CAUSE`, `FATAL`, `OOMKilled`).
-   - Return the highest-scoring intact line (or `fallbackSnippet` if no line scores above 0).
+## 2. Engineering Target (Behavioral Invariants & Benchmark SLAs)
+Keep **zero `node:*` imports** in this folder (`tsconfig.worker.json` enforces Cloudflare Workers compatibility):
+- **FTS5 Sanitizer & Line Scorer (`lexical-retrieval.ts`):** Hyphenated/punctuated queries never throw FTS5 syntax errors; multi-line 25 KB dumps return the intact line matching query terms + high-signal markers (`ERR_*`, `ROOT_CAUSE`, `FATAL`, `OOMKilled`).
+- **Prefix-Preserving Compactor & Silent-Failure Detector (`context-compactor.ts`):** Leading `role === "system"` messages remain intact at `0..prefixEnd`; middle turns collapse into `<compacted_working_memory>` with pinned `ERR_*`, `req_*`, and 7–40 hex SHAs once tokens reach `triggerRatio * maxTokensBudget`; `detectSilentFailures()` flags `> 3` tool retries, `retrieval.hits === 0`, `input_tokens > 15_000`, and tool-vs-model latency dominance.
+- **Benchmark SLA (`npm run eval:bench`):** Variant B reaches **`pass^3 >= 90%`** and **`>= 50%` fewer tokens/success** than Variant A.
+
+<details>
+<summary><strong>Sidebar · Guided Implementation Walkthrough (Step-by-Step for Novices)</strong></summary>
+
+1. **`sanitizeFtsQuery(rawQuery, operator)`:** Split on whitespace, trim surrounding quotes, keep tokens containing `/[a-zA-Z0-9_]/`, escape internal `"` as `""`, wrap each token in `"..."`, and join with `" OR "` or `" "`.
+2. **`extractBestMatchingExcerpt(message, rawQuery, fallbackSnippet)`:** Score each trimmed non-empty line (`+2` per matched query token case-insensitively, `+1` for `/ERR_[A-Z0-9_]+|ROOT_CAUSE|FATAL|OOMKilled/`) and return the best line (or `fallbackSnippet` if best score is `0`).
+3. **`extractPinnedIdentifiers` & `compactWorkingContext`:** Match `/\b(?:ERR_[A-Z0-9_]+|req_[a-zA-Z0-9]+|sha_[a-f0-9]{6,40}|[a-f0-9]{7,40}|inc_[a-zA-Z0-9_-]+|v\d+\.\d+\.\d+)\b/g`; keep `prefix = messages.slice(0, prefixEnd)` and `tail = messages.slice(tailStart)`, collapsing `middle` into an `assistant` `<compacted_working_memory>` block.
+4. **`detectSilentFailures(spans)`:** Count `execute_tool*` spans per `(traceId, spanName)` (`> 3`), count `retrieval.hits === 0`, check `chat*` spans for `gen_ai.usage.input_tokens > 15_000`, and compare total tool ms vs. total chat ms.
+
+</details>
 
 ---
 
-## 3. Try and Tinker
-- Check `wrangler.jsonc`: verify `"otlp": { "binding": "OTLP" }` is top-level (never deprecated `observability.agents`).
-- Inspect `src/core/compaction.ts`: see how `prefixEnd` locks `role === "system"` messages at index `0..k` and `extractPinnedIdentifiers()` pins `ERR_*`, `req_*`, and commit SHAs.
-- Inspect `src/telemetry/cloudflare-queries.ts`: review the 3 SQL templates for silent tool loops, context creep, and latency attribution (remember Cloudflare Analytics SQL auto-weights `sampleInterval`).
-- Run the 60-trial A/B benchmark (`npm run eval:bench`) and compare Variant A vs. Variant B on `pass^3`, tokens per success, cache hit rate, and p95 latency.
-
----
-
-## 4. Verify and Compare
+## 3. Verify & Watch Your Live Scoreboard Climb
 ```bash
 npm run eval:bench
 npm run check -- 2
-```
-
-**Expected after your fix:** `PASS` across FTS5 BM25 isolation, prefix-safe compaction, Wrangler `OTLP` config, and A/B thresholds (`pass^3` = 100%, tokens/success = 787, cache hit = 75.2%, p95 = 190 ms).
-
-Stuck? Run `npm run stuck -- 2` or compare against the reference branch:
-```bash
-git diff solution-module-2 -- modules/02-state-search-tracing/lexical-retrieval.ts
+npm run demo -- noisy-thrash
+npm run coach -- recap
 ```

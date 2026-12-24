@@ -39,11 +39,31 @@ export function runProgress(ui: Ui, cwd = process.cwd()): ProgressReport {
       ? "IN PROGRESS"
       : "NOT STARTED";
 
-  const moduleMeta: Array<{ id: "1" | "2" | "3" | "4"; title: string; lab: string }> = [
-    { id: "1", title: "Safe Harness Architecture and Eval-First Design", lab: "modules/01-safe-harness/LAB.md" },
-    { id: "2", title: "Stateful Execution, Exact Search, and Edge Tracing", lab: "modules/02-state-search-tracing/LAB.md" },
-    { id: "3", title: "Cross-Boundary Tracing, Token Accounting, and Tool Context", lab: "modules/03-tracing-token-math/LAB.md" },
-    { id: "4", title: "Production Traces to Automated CI Regression Tests", lab: "modules/04-traces-to-ci/LAB.md" },
+  const moduleMeta: Array<{ id: "1" | "2" | "3" | "4"; title: string; lab: string; files: string }> = [
+    {
+      id: "1",
+      title: "Action Surface, Trust Boundaries & Pi Mini-Agent",
+      lab: "modules/01-safe-harness/LAB.md",
+      files: "modules/01-safe-harness/{harness-guardrails.ts,mini-agent.ts}",
+    },
+    {
+      id: "2",
+      title: "State Substrate: Context, Compaction & Edge Tracing",
+      lab: "modules/02-state-search-tracing/LAB.md",
+      files: "modules/02-state-search-tracing/{lexical-retrieval.ts,context-compactor.ts}",
+    },
+    {
+      id: "3",
+      title: "Cross-Boundary Tracing, MCP SEP-414 & Token Math",
+      lab: "modules/03-tracing-token-math/LAB.md",
+      files: "modules/03-tracing-token-math/{token-dedup.ts,mcp-trace-context.ts}",
+    },
+    {
+      id: "4",
+      title: "The Harness Ratchet: Braintrust/Langfuse & CI Gates",
+      lab: "modules/04-traces-to-ci/LAB.md",
+      files: "modules/04-traces-to-ci/{eval-metrics.ts,mini-agent-eval.ts}",
+    },
   ];
 
   const stages: StageProgressSummary[] = [
@@ -71,8 +91,8 @@ export function runProgress(ui: Ui, cwd = process.cwd()): ProgressReport {
       title: m.title,
       status,
       detail: rec
-        ? `${passedCount}/${totalCount} checks passed (${rec.checkedAt.slice(0, 10)})`
-        : `Not checked yet — open ${m.lab}`,
+        ? `${passedCount}/${totalCount} checks passed — edit ${m.files}`
+        : `Open ${m.lab} -> edit ${m.files}`,
       nextCommand: `npm run check -- ${m.id}`,
     });
   }
@@ -82,14 +102,14 @@ export function runProgress(ui: Ui, cwd = process.cwd()): ProgressReport {
   const capDone = allModsDone && broadcastDone;
   stages.push({
     stage: "Capstone",
-    title: "Verification, Case Study, and Technical Walkthrough",
+    title: "Working Interactive Capstone Demo & Showcase",
     status: capDone ? "DONE" : broadcastDone ? "IN PROGRESS" : "NOT STARTED",
     detail: capDone
-      ? "All modules verified & showcase/ generated"
+      ? "All modules verified & showcase/index.html demo compiled"
       : broadcastDone
-        ? "showcase/ generated; finish remaining module checks"
-        : "Run full gate & npm run broadcast",
-    nextCommand: allModsDone ? "npm run broadcast" : "npm run check",
+        ? "showcase/ compiled; finish remaining module checks"
+        : "Compile showcase/index.html + case study (`npm run capstone`)",
+    nextCommand: allModsDone ? "npm run capstone" : "npm run check",
   });
 
   const stagesDone = stages.filter((s) => s.status === "DONE").length;

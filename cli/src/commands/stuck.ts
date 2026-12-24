@@ -111,6 +111,39 @@ export const STUCK_CATALOG: StuckEntry[] = [
       "Verify `.dev.vars` sets `BRAINTRUST_API_KEY` (or `LANGFUSE_PUBLIC_KEY` + `LANGFUSE_SECRET_KEY`) and that `x-bt-parent` matches your Braintrust project name.",
   },
   {
+    id: "mini-agent",
+    module: 1,
+    symptom: "`pi-mini-agent-build` fails: tool output isn't fenced, ToolPark doesn't pause, or hotfix never runs.",
+    level1Nudge:
+      "Install both `mini-core` (defining `read_service_note` and `apply_hotfix`) and `mini-aci-hygiene` (wrapping both tools) onto a fresh `createRegistry()`.",
+    level2Pointer:
+      "Inspect `modules/01-safe-harness/mini-agent.ts` and compare the pattern in `src/extensions/incident-tools.ext.ts` + `aci-hygiene.ext.ts`.",
+    level3Reveal:
+      "In `apply_hotfix` (`replay: 'unsafe'`), check `api.readSignal(HotfixApproval, 'decision', context)` first; return `{ kind: 'sleep', signals: [HotfixApproval.key('decision')], until: api.now() + 3600_000 }` when missing. In `wrapTool`, return `result` immediately when `'kind' in result`.",
+  },
+  {
+    id: "compaction",
+    module: 2,
+    symptom: "`prefix-safe-compaction` or `edge-silent-failure-detector` fails in Module 2.",
+    level1Nudge:
+      "Freeze leading `role === 'system'` messages (`0..prefixEnd`), keep the tail (`preserveRecentTurns`), and pin exact `ERR_*`, `req_*`, and 7–40 hex SHAs in `<compacted_working_memory>`.",
+    level2Pointer:
+      "Inspect `modules/02-state-search-tracing/context-compactor.ts` -> `extractPinnedIdentifiers()`, `compactWorkingContext()`, and `detectSilentFailures()`.",
+    level3Reveal:
+      "Match `/\\b(?:ERR_[A-Z0-9_]+|req_[a-zA-Z0-9]+|sha_[a-f0-9]{6,40}|[a-f0-9]{7,40}|inc_[a-zA-Z0-9_-]+|v\\d+\\.\\d+\\.\\d+)\\b/g`. For silent failures, count `execute_tool*` spans per `(traceId, spanName)` and flag counts `> 3`, `retrieval.hits === 0`, `input_tokens > 15000`, and `toolMs > chatMs`.",
+  },
+  {
+    id: "mini-agent-eval",
+    module: 4,
+    symptom: "`braintrust-mini-agent-scorers` or `portable-otlp-exporter-config` fails in Module 4.",
+    level1Nudge:
+      "Return 3 computational score records (`OutcomeStateMatch`, `TrustBoundaryGuard`, `EfficiencyBudgetGuard`) and map Braintrust (`x-bt-parent` + Bearer) vs. Langfuse (`/api/public/otel/v1/traces` + Basic auth).",
+    level2Pointer:
+      "Inspect `modules/04-traces-to-ci/mini-agent-eval.ts` -> `scoreMiniAgentRun()` and `buildOtlpExporterTarget()`.",
+    level3Reveal:
+      "Use `Buffer.from(`${publicKey}:${secretKey}`).toString('base64')` for Langfuse Basic auth, and `'project_name:' + (creds.projectName || 'harness-engineering')` for Braintrust's `x-bt-parent` header.",
+  },
+  {
     id: "ci-eval-gate",
     module: 4,
     symptom: "GitHub Actions eval gate fails on pull requests or skips fixture replays.",

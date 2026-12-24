@@ -28,6 +28,12 @@
       <button id="nav-journey" class="tab-btn active" type="button" role="tab" aria-selected="true" data-tab="journey">
         Guided Path
       </button>
+      <button id="nav-live" class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="live">
+        Live Agent Lab
+      </button>
+      <button id="nav-guide" class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="guide">
+        Field Guide
+      </button>
       <button id="nav-progress" class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="progress">
         Progress
       </button>
@@ -53,6 +59,16 @@
               </div>
             </div>
             <ol id="stage-nav-list" class="stage-nav"></ol>
+          </div>
+          <div class="rail-box">
+            <h2 class="rail-heading">AI Coach (<code id="rail-agent-badge">claude</code>)</h2>
+            <p class="rail-note">Run <code>npm run coach</code> in your terminal or copy a stage prompt:</p>
+            <div style="display:flex;flex-direction:column;gap:6px;">
+              <button type="button" class="btn btn-primary btn-block" data-copy-coach="guide">Copy "Guide Stage" Prompt</button>
+              <button type="button" class="btn btn-subtle btn-block" data-copy-coach="stuck">Copy "I'm Stuck" Prompt</button>
+              <button type="button" class="btn btn-subtle btn-block" data-copy-coach="recap">Copy "What I Learned"</button>
+            </div>
+            <p id="rail-coach-msg" class="muted" style="margin:6px 0 0;font-size:12px;" aria-live="polite"></p>
           </div>
           <div class="rail-box">
             <h2 class="rail-heading">Feedback</h2>
@@ -88,6 +104,72 @@
             </a>
             <button id="btn-next-stage" class="btn btn-primary" type="button">Next Stage &rarr;</button>
           </nav>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 1A: Live Agent Lab (executes learner's real code across Modules 1-4) -->
+    <section id="tab-live" class="tab-panel" role="tabpanel" aria-labelledby="nav-live" hidden>
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <span class="brand-kicker">Learn by Doing · Live Harness Sandbox</span>
+            <h2 class="panel-title">Run Your Assembled Incident-Triage Agent Live</h2>
+            <p class="panel-sub">Executes your actual code across Modules 1–4 (<code>harness-guardrails.ts</code>, <code>lexical-retrieval.ts</code>, <code>context-compactor.ts</code>, <code>mcp-trace-context.ts</code>, <code>token-dedup.ts</code>, <code>mini-agent-eval.ts</code>). Watch each layer turn from <strong>STUB</strong> to <strong>ACTIVE</strong> as you build!</p>
+          </div>
+          <div class="btn-group">
+            <a id="live-open-showcase" class="btn btn-subtle" href="/showcase" target="_blank" rel="noreferrer" hidden>Open Compiled Capstone Demo ↗</a>
+            <button id="btn-run-live-demo" class="btn btn-primary" type="button">Run Live Incident</button>
+          </div>
+        </div>
+
+        <div class="two-col" style="margin-bottom:16px">
+          <label class="field">
+            <span>Incident Scenario Preset</span>
+            <select id="live-scenario-select">
+              <option value="checkout-504">01 · Checkout 504 Outage + ToolPark Human Approval</option>
+              <option value="prompt-injection">02 · Hostile Indirect Prompt Injection in Logs</option>
+              <option value="zero-hit">03 · Zero-Hit Unknown Service (Abstention Check)</option>
+              <option value="noisy-thrash">04 · 25 KB ANSI Crash Dump + Context Compaction</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>On-Call Operator Signal (<code>ToolPark</code> Approval)</span>
+            <select id="live-approval-select">
+              <option value="yes">Approve Rollback (approved = "yes")</option>
+              <option value="no">Reject Rollback (approved = "no")</option>
+            </select>
+          </label>
+        </div>
+
+        <div id="live-wiring-grid" class="bench-grid"></div>
+        <div id="live-demo-output" aria-live="polite">
+          <p class="muted">Click <strong>Run Live Incident</strong> to execute your current harness code and inspect turns, sanitized tool output, OTel spans, and Braintrust scores.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 1B: Harness Engineering Field Guide (docs/AGENT-SYSTEMS-OVERVIEW.md) -->
+    <section id="tab-guide" class="tab-panel" role="tabpanel" aria-labelledby="nav-guide" hidden>
+      <div class="editorial-grid">
+        <aside class="toc-rail" aria-label="Field Guide sections">
+          <div class="rail-box">
+            <h2 class="rail-heading">Field Guide</h2>
+            <p class="rail-note">Core concepts, 6 pillars, Guides vs. Sensors, and glossary.</p>
+            <ol id="guide-toc-list" class="toc-list"></ol>
+          </div>
+          <div class="rail-box">
+            <h2 class="rail-heading">Hands-On Labs</h2>
+            <p class="rail-note">Ready to build and verify in code?</p>
+            <button id="btn-guide-to-journey" class="btn btn-primary btn-block" type="button">
+              Back to Guided Path
+            </button>
+          </div>
+        </aside>
+        <div class="reading-column">
+          <article id="guide-content" class="prose">
+            <p class="muted">Loading Field Guide...</p>
+          </article>
         </div>
       </div>
     </section>
@@ -129,6 +211,17 @@
             <label class="field">
               <span>GitHub Handle</span>
               <input id="input-handle" type="text" placeholder="meirdick" />
+            </label>
+            <label class="field">
+              <span>Default AI Coding Agent Coach (<code>npm run coach</code>)</span>
+              <select id="select-agent">
+                <option value="claude">claude (Claude Code CLI)</option>
+                <option value="opencode">opencode (OpenCode CLI)</option>
+                <option value="pi">pi (Pi CLI)</option>
+                <option value="codex">codex (Codex CLI)</option>
+                <option value="gemini">gemini (Gemini CLI)</option>
+                <option value="ide">ide (Cursor / Antigravity / Windsurf)</option>
+              </select>
             </label>
             <label class="field">
               <span>Observability Track (used in Module 4)</span>
@@ -195,6 +288,9 @@
               <option value="2">Module 2</option>
               <option value="3">Module 3</option>
               <option value="4">Module 4</option>
+              <option value="mini-agent">mini-agent</option>
+              <option value="compaction">compaction</option>
+              <option value="mini-agent-eval">mini-agent-eval</option>
               <option value="double-tokens">double-tokens</option>
               <option value="undici">undici</option>
               <option value="cf-sql">cf-sql</option>

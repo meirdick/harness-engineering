@@ -16,13 +16,13 @@ const STAGES = [
   {
     id: 1,
     key: "module-1",
-    shortTitle: "Module 1: Safe Harness & Evals",
-    title: "Module 1: Safe Harness Architecture and Eval-First Design",
+    shortTitle: "Module 1: Action & Pi Mini-Agent",
+    title: "Module 1: Action Surface, Trust Boundaries, and Your First Traced Pi Mini-Agent",
     headingMatch: /^##\s+Module 1/i,
-    tools: ["Pi Extensions", "ToolPark", "Promptfoo"],
+    tools: ["Pi Durable", "ToolPark", "Promptfoo"],
     steps: [
-      { id: "m1-read", label: "Read lesson & inspect extension files" },
-      { id: "m1-lab", label: "Run baseline eval & inspect ToolPark approval gate" },
+      { id: "m1-read", label: "Read lesson & inspect Pi extension files" },
+      { id: "m1-lab", label: "Build ACI guardrails & traced Pi mini-agent" },
       { id: "m1-check", label: "Pass Module 1 automated check (npm run check -- 1)", auto: "module:1" },
     ],
   },
@@ -30,12 +30,12 @@ const STAGES = [
     id: 2,
     key: "module-2",
     shortTitle: "Module 2: State, Search & Tracing",
-    title: "Module 2: Stateful Execution, Exact Search, and Edge Tracing",
+    title: "Module 2: State Substrate — Context Injection, Compaction, Persistence, and Edge Tracing",
     headingMatch: /^##\s+Module 2/i,
     tools: ["Durable Objects", "SQLite FTS5", "Cloudflare OTLP"],
     steps: [
-      { id: "m2-read", label: "Read lesson & inspect wrangler.jsonc OTLP binding" },
-      { id: "m2-bench", label: "Run 60-trial A/B benchmark (npm run eval:bench)", auto: "step" },
+      { id: "m2-read", label: "Read lesson & build FTS5 + prefix-safe compactor" },
+      { id: "m2-bench", label: "Run 120-trial A/B benchmark (npm run eval:bench)", auto: "step" },
       { id: "m2-check", label: "Pass Module 2 automated check (npm run check -- 2)", auto: "module:2" },
     ],
   },
@@ -43,11 +43,11 @@ const STAGES = [
     id: 3,
     key: "module-3",
     shortTitle: "Module 3: Tracing & Token Math",
-    title: "Module 3: Cross-Boundary Tracing, Token Accounting, and Tool Context",
+    title: "Module 3: Cross-Boundary Tracing, Token Math, and Tool Context",
     headingMatch: /^##\s+Module 3/i,
-    tools: ["Claude Traces", "Token Deduplication", "MCP SEP-414"],
+    tools: ["Claude Traces", "MCP SEP-414", "Token Deduplication"],
     steps: [
-      { id: "m3-read", label: "Read lesson & inspect token-accounting.ts" },
+      { id: "m3-read", label: "Read lesson & build SEP-414 extractor + token math" },
       { id: "m3-waterfall", label: "Compare Deduplicated vs. Naive Sum on trace waterfall" },
       { id: "m3-check", label: "Pass Module 3 automated check (npm run check -- 3)", auto: "module:3" },
     ],
@@ -55,12 +55,12 @@ const STAGES = [
   {
     id: 4,
     key: "module-4",
-    shortTitle: "Module 4: Traces to CI Evals",
-    title: "Module 4: Production Traces to Automated CI Regression Tests",
+    shortTitle: "Module 4: The Harness Ratchet",
+    title: "Module 4: The Harness Ratchet — Production Traces to Automated CI Gates",
     headingMatch: /^##\s+Module 4/i,
     tools: ["Braintrust / Langfuse", "GitHub Actions"],
     steps: [
-      { id: "m4-read", label: "Read lesson & inspect evals/fixtures/*.json" },
+      { id: "m4-read", label: "Read lesson & build Braintrust scorers + OTLP target" },
       { id: "m4-replay", label: "Replay 3 captured failure traces (npm run eval:replay)", auto: "step" },
       { id: "m4-check", label: "Pass Module 4 automated check (npm run check -- 4)", auto: "module:4" },
     ],
@@ -68,13 +68,13 @@ const STAGES = [
   {
     id: 5,
     key: "capstone",
-    shortTitle: "Capstone: Verify & Showcase",
-    title: "Capstone: Verification, Case Study, and Technical Walkthrough",
+    shortTitle: "Capstone: Working Demo",
+    title: "Capstone: Compile Working Demo, Verify & Defend Architecture",
     headingMatch: /^##\s+Capstone/i,
-    tools: ["Verification Gate", "npm run broadcast", "RUBRIC.md"],
+    tools: ["Verification Gate", "npm run capstone", "showcase/index.html"],
     steps: [
       { id: "cap-gate", label: "Pass full verification gate (Modules 1–4)" },
-      { id: "m4-broadcast", label: "Generate showcase/ case study (npm run broadcast)", auto: "step" },
+      { id: "m4-broadcast", label: "Compile interactive showcase/index.html + case study (npm run capstone)", auto: "step" },
       { id: "cap-rubric", label: "Explain one failure end to end (docs/RUBRIC.md)" },
     ],
   },
@@ -86,6 +86,7 @@ const state = {
   sampleTrace: null,
   status: null,
   stageMarkdown: {},
+  overviewMarkdown: "",
   profileFormDirty: false,
 };
 
@@ -99,6 +100,10 @@ function escHtml(str) {
 
 function renderInlineMd(text) {
   let out = escHtml(text);
+  out = out.replace(/!\[([^\]]*)\]\(([^)]+)\)/g, (_m, alt, rawSrc) => {
+    const cleanSrc = rawSrc.replace(/^(?:\.\/)?(?:docs\/)?assets\//, "/assets/");
+    return `<figure class="prose-figure"><img src="${cleanSrc}" alt="${alt}" loading="lazy" /></figure>`;
+  });
   out = out.replace(/`([^`]+)`/g, "<code>$1</code>");
   out = out.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
   out = out.replace(/\*([^*]+)\*/g, "<em>$1</em>");
@@ -109,7 +114,15 @@ function renderInlineMd(text) {
   return out;
 }
 
-function renderMarkdown(md) {
+function slugifyHeading(text) {
+  return text
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+}
+
+function renderMarkdown(md, opts = {}) {
+  const keepH2 = Boolean(opts.keepH2);
   const lines = md.split("\n");
   const html = [];
   let inCode = false;
@@ -120,6 +133,11 @@ function renderMarkdown(md) {
   let inOrdered = false;
   let inTable = false;
   let tableRows = [];
+  let inQuote = false;
+  let quoteLines = [];
+  let inDetails = false;
+  let detailsSummary = "";
+  let detailsLines = [];
 
   const flushLists = () => {
     if (inList) {
@@ -147,13 +165,65 @@ function renderMarkdown(md) {
     inTable = false;
     tableRows = [];
   };
+  const flushQuote = () => {
+    if (!inQuote || quoteLines.length === 0) return;
+    const paragraphs = [];
+    let current = [];
+    for (const ql of quoteLines) {
+      if (ql.trim() === "") {
+        if (current.length > 0) {
+          paragraphs.push(`<p>${current.map((l) => renderInlineMd(l)).join("<br>")}</p>`);
+          current = [];
+        }
+      } else {
+        current.push(ql);
+      }
+    }
+    if (current.length > 0) {
+      paragraphs.push(`<p>${current.map((l) => renderInlineMd(l)).join("<br>")}</p>`);
+    }
+    html.push(`<blockquote>${paragraphs.join("")}</blockquote>`);
+    inQuote = false;
+    quoteLines = [];
+  };
 
   for (const line of lines) {
+    const trimmed = line.trim();
     const trimmedStart = line.trimStart();
     const indent = line.length - trimmedStart.length;
 
+    if (!inCode && !inDetails && trimmed === "<details>") {
+      flushLists();
+      flushTable();
+      flushQuote();
+      inDetails = true;
+      detailsSummary = "Sidebar";
+      detailsLines = [];
+      continue;
+    }
+    if (inDetails) {
+      if (trimmed === "</details>") {
+        const innerHtml = renderMarkdown(detailsLines.join("\n"), { keepH2: true, unwrap: true });
+        html.push(
+          `<details class="sidebar-card"><summary class="sidebar-summary">${renderInlineMd(detailsSummary)}</summary><div class="sidebar-body">${innerHtml}</div></details>`,
+        );
+        inDetails = false;
+        detailsSummary = "";
+        detailsLines = [];
+        continue;
+      }
+      const sumMatch = trimmed.match(/^<summary>(?:<strong>)?(.+?)(?:<\/strong>)?<\/summary>$/i);
+      if (sumMatch && detailsLines.length === 0) {
+        detailsSummary = sumMatch[1].trim();
+        continue;
+      }
+      detailsLines.push(line);
+      continue;
+    }
+
     if (trimmedStart.startsWith("```")) {
       flushTable();
+      flushQuote();
       if (!inCode) {
         inCode = true;
         codeIndent = indent;
@@ -179,10 +249,19 @@ function renderMarkdown(md) {
       codeLines.push(line);
       continue;
     }
-    if (line.trim().startsWith("|") && line.trim().endsWith("|")) {
+    if (trimmed.startsWith("> ") || trimmed === ">") {
+      flushLists();
+      flushTable();
+      inQuote = true;
+      quoteLines.push(trimmed === ">" ? "" : trimmed.slice(2));
+      continue;
+    }
+    flushQuote();
+
+    if (trimmed.startsWith("|") && trimmed.endsWith("|")) {
       flushLists();
       inTable = true;
-      const cells = line.trim().slice(1, -1).split("|").map((c) => c.trim());
+      const cells = trimmed.slice(1, -1).split("|").map((c) => c.trim());
       tableRows.push(cells);
       continue;
     }
@@ -193,13 +272,9 @@ function renderMarkdown(md) {
       flushLists();
       const level = heading[1].length;
       const title = heading[2].trim();
-      if (level === 2) continue;
-      html.push(`<h${level}>${renderInlineMd(title)}</h${level}>`);
-      continue;
-    }
-    if (line.startsWith("> ")) {
-      flushLists();
-      html.push(`<blockquote>${renderInlineMd(line.slice(2))}</blockquote>`);
+      if (level === 2 && !keepH2) continue;
+      const idAttr = level === 2 ? ` id="guide-${slugifyHeading(title)}"` : "";
+      html.push(`<h${level}${idAttr}>${renderInlineMd(title)}</h${level}>`);
       continue;
     }
     if (/^\s*[-*]\s+/.test(line)) {
@@ -226,15 +301,15 @@ function renderMarkdown(md) {
       html.push(`<li>${renderInlineMd(line.replace(/^\s*\d+\.\s+/, ""))}</li>`);
       continue;
     }
-    if (line.trim() === "---") {
+    if (trimmed === "---") {
       flushLists();
       continue;
     }
-    if (indent >= 2 && (inList || inOrdered) && line.trim().length > 0 && html.length > 0 && html[html.length - 1].endsWith("</li>")) {
-      html[html.length - 1] = `${html[html.length - 1].slice(0, -5)}<br>${renderInlineMd(line.trim())}</li>`;
+    if (indent >= 2 && (inList || inOrdered) && trimmed.length > 0 && html.length > 0 && html[html.length - 1].endsWith("</li>")) {
+      html[html.length - 1] = `${html[html.length - 1].slice(0, -5)}<br>${renderInlineMd(trimmed)}</li>`;
       continue;
     }
-    if (line.trim().length === 0) {
+    if (trimmed.length === 0) {
       continue;
     }
     flushLists();
@@ -242,6 +317,8 @@ function renderMarkdown(md) {
   }
   flushLists();
   flushTable();
+  flushQuote();
+  if (opts.unwrap) return html.join("\n");
   return `<div class="prose-inner">${html.join("\n")}</div>`;
 }
 
@@ -250,6 +327,7 @@ function splitCourseByStage(markdown) {
   const lines = markdown.split("\n");
   let currentStageId = null;
   let buffer = [];
+  const preamble = [];
 
   const flush = () => {
     if (currentStageId !== null) {
@@ -267,10 +345,33 @@ function splitCourseByStage(markdown) {
     }
     if (currentStageId !== null) {
       buffer.push(line);
+    } else if (!/^#\s+/.test(line)) {
+      preamble.push(line);
     }
   }
   flush();
+  const intro = preamble.join("\n").trim();
+  if (intro && sections[0]) {
+    sections[0] = `${intro}\n\n---\n\n${sections[0]}`;
+  }
   return sections;
+}
+
+function renderFieldGuide() {
+  const content = document.getElementById("guide-content");
+  const toc = document.getElementById("guide-toc-list");
+  if (!content) return;
+  if (!state.overviewMarkdown) {
+    content.innerHTML = `<p class="muted">Field Guide file (<code>docs/AGENT-SYSTEMS-OVERVIEW.md</code>) not found.</p>`;
+    return;
+  }
+  content.innerHTML = renderMarkdown(state.overviewMarkdown, { keepH2: true });
+  if (toc) {
+    const headings = Array.from(content.querySelectorAll("h2[id]"));
+    toc.innerHTML = headings
+      .map((h) => `<li><a href="#${escHtml(h.id)}">${escHtml(h.textContent || "")}</a></li>`)
+      .join("");
+  }
 }
 
 function issueUrlForStage(stage) {
@@ -407,6 +508,9 @@ function switchTab(target) {
     syncInlineStageChecklist();
     updateStageBanner();
   }
+  if (target === "live" && !state.lastLiveDemo) {
+    void executeLiveDemoInUi();
+  }
 }
 
 function renderStatusSummary(status) {
@@ -422,13 +526,25 @@ function renderStatusSummary(status) {
   if (railFill) railFill.style.width = `${summary.pct}%`;
   if (railLabel) railLabel.textContent = `${summary.pct}% complete (${summary.doneSteps}/${summary.totalSteps})`;
 
+  const agentBadge = document.getElementById("rail-agent-badge");
+  if (agentBadge) {
+    agentBadge.textContent = status.coach?.preferredAgent || status.profile?.preferredAgent || "claude";
+  }
+
   if (!state.profileFormDirty) {
     const handleEl = document.getElementById("input-handle");
+    const agentEl = document.getElementById("select-agent");
     const trackEl = document.getElementById("select-track");
     const journalEl = document.getElementById("check-journal");
     if (handleEl) handleEl.value = status.profile.handle;
+    if (agentEl) agentEl.value = status.coach?.preferredAgent || status.profile.preferredAgent || "claude";
     if (trackEl) trackEl.value = status.profile.observabilityTrack;
     if (journalEl) journalEl.checked = Boolean(status.profile.journalOptIn);
+  }
+
+  const showcaseLink = document.getElementById("live-open-showcase");
+  if (showcaseLink) {
+    showcaseLink.hidden = !status.showcaseCompiled;
   }
 
   if (status.benchmark) renderBenchInto(document.getElementById("bench-results"), status.benchmark);
@@ -815,6 +931,17 @@ function renderStageLab(stageId) {
           <input id="s0-handle" type="text" value="${escHtml(profile.handle)}" />
         </label>
         <label class="field">
+          <span>Default AI Coding Agent Coach (<code>npm run coach</code>)</span>
+          <select id="s0-agent">
+            <option value="claude" ${(profile.preferredAgent || "claude") === "claude" ? "selected" : ""}>claude (Claude Code CLI)</option>
+            <option value="opencode" ${profile.preferredAgent === "opencode" ? "selected" : ""}>opencode (OpenCode CLI)</option>
+            <option value="pi" ${profile.preferredAgent === "pi" ? "selected" : ""}>pi (Pi CLI)</option>
+            <option value="codex" ${profile.preferredAgent === "codex" ? "selected" : ""}>codex (Codex CLI)</option>
+            <option value="gemini" ${profile.preferredAgent === "gemini" ? "selected" : ""}>gemini (Gemini CLI)</option>
+            <option value="ide" ${profile.preferredAgent === "ide" ? "selected" : ""}>ide (Cursor / Antigravity / Windsurf)</option>
+          </select>
+        </label>
+        <label class="field">
           <span>Observability Track (used later in Module 4)</span>
           <select id="s0-track">
             <option value="braintrust" ${profile.observabilityTrack === "braintrust" ? "selected" : ""}>Braintrust (OTLP + autoevals)</option>
@@ -849,6 +976,7 @@ function renderStageLab(stageId) {
           method: "POST",
           body: JSON.stringify({
             handle: document.getElementById("s0-handle").value,
+            preferredAgent: document.getElementById("s0-agent")?.value,
             observabilityTrack: document.getElementById("s0-track").value,
           }),
         });
@@ -1051,9 +1179,10 @@ function renderStageLab(stageId) {
     <div class="panel">
       <div class="panel-head">
         <div>
-          <h3 class="panel-title">Capstone Step 2: Generate Your Showcase (<code>showcase/</code>)</h3>
-          <p class="panel-sub">Answer 4 short reflection questions to draft your case study and interview notes from real metrics.</p>
+          <h3 class="panel-title">Capstone Step 2: Compile Working Interactive Demo &amp; Showcase (<code>showcase/</code>)</h3>
+          <p class="panel-sub">Runs 5 live scenarios through your harness and compiles a self-contained interactive <code>showcase/index.html</code> demo plus your case study and interview notes.</p>
         </div>
+        <a id="cap-open-showcase" class="btn btn-subtle" href="/showcase" target="_blank" rel="noreferrer" ${state.status?.showcaseCompiled ? "" : "hidden"}>Open Working Demo (/showcase) ↗</a>
       </div>
       <form id="stage-broadcast-form" class="form-stack">
         <label class="field">
@@ -1073,7 +1202,7 @@ function renderStageLab(stageId) {
           <textarea id="ans-blocker" rows="2" placeholder="e.g. Deduplicating CLIENT vs SERVER spans to fix 2x token counting."></textarea>
         </label>
         <div class="form-row">
-          <button id="btn-stage-broadcast" class="btn btn-primary" type="submit">Generate showcase/ Files</button>
+          <button id="btn-stage-broadcast" class="btn btn-primary" type="submit">Compile Working Capstone Demo &amp; Showcase</button>
           <span id="broadcast-status" class="muted"></span>
         </div>
       </form>
@@ -1116,7 +1245,9 @@ function renderStageLab(stageId) {
             },
           }),
         });
-        if (statusEl) statusEl.textContent = `Saved ${res.filesWritten.length} files to showcase/`;
+        if (statusEl) statusEl.textContent = `Compiled showcase/index.html + ${res.filesWritten.length - 1} docs`;
+        const openBtn = document.getElementById("cap-open-showcase");
+        if (openBtn) openBtn.hidden = false;
         const pre = document.getElementById("showcase-preview");
         if (pre && res.artifacts?.caseStudy) {
           pre.hidden = false;
@@ -1228,6 +1359,107 @@ function initTheme() {
   if (themeBtn) themeBtn.textContent = initial === "dark" ? "Light Theme" : "Dark Theme";
 }
 
+async function executeLiveDemoInUi() {
+  const btn = document.getElementById("btn-run-live-demo");
+  const out = document.getElementById("live-demo-output");
+  const grid = document.getElementById("live-wiring-grid");
+  const scenarioId = document.getElementById("live-scenario-select")?.value || "checkout-504";
+  const approvalDecision = document.getElementById("live-approval-select")?.value || "yes";
+  if (!out || !grid) return;
+  if (btn) {
+    btn.disabled = true;
+    btn.textContent = "Running...";
+  }
+  try {
+    const res = await apiJson("/api/demo", {
+      method: "POST",
+      body: JSON.stringify({ scenarioId, approvalDecision }),
+    });
+    state.lastLiveDemo = res;
+    const w = res.wiring;
+    const layers = [
+      ["Mod 1 · ACI & Fences", w.module1AciActive, "harness-guardrails.ts"],
+      ["Mod 2 · FTS5 & Compactor", w.module2FtsActive && w.module2CompactionActive, "lexical-retrieval + compactor"],
+      ["Mod 3 · SEP-414 & Tokens", w.module3Sep414Active && w.module3TokenDedupActive, "mcp-trace-context + token-dedup"],
+      ["Mod 4 · Braintrust Scorers", w.module4ScorersActive, "mini-agent-eval.ts"],
+    ];
+    grid.innerHTML = layers
+      .map(
+        ([title, ok, sub]) => `<div class="stat-tile">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+            <strong style="font-size:13px;">${escHtml(title)}</strong>
+            <span class="badge ${ok ? "badge-pass" : "badge-warn"}">${ok ? "ACTIVE" : "STUB"}</span>
+          </div>
+          <div class="muted" style="margin-top:4px;font-size:12px;"><code>${escHtml(sub)}</code></div>
+        </div>`,
+      )
+      .join("");
+
+    const stepsHtml = res.steps
+      .map(
+        (s) => `<div class="sub-card" style="margin-bottom:8px;">
+          <div style="display:flex;justify-content:space-between;gap:8px;">
+            <strong>${s.step}. ${escHtml(s.title)}</strong>
+            <span class="badge badge-info">${escHtml(s.phase)}</span>
+          </div>
+          <div class="muted" style="margin-top:4px;">${escHtml(s.detail)}</div>
+        </div>`,
+      )
+      .join("");
+
+    const spansHtml = res.spans
+      .map(
+        (sp, idx) => `<tr>
+          <td><code>${escHtml(sp.name)}${idx === 4 ? " [retry dup]" : ""}</code></td>
+          <td>${escHtml(sp.serviceName || "app")}</td>
+          <td><span class="badge ${sp.traceId === res.spans[0]?.traceId ? "badge-pass" : "badge-fail"}">${sp.traceId === res.spans[0]?.traceId ? "STITCHED" : "ORPHANED"}</span></td>
+          <td>${sp.durationMs || 0}ms</td>
+        </tr>`,
+      )
+      .join("");
+
+    const scoresHtml = res.braintrustScores
+      .map(
+        (sc) => `<div class="stat-tile">
+          <div class="stat-label">${escHtml(sc.name)}</div>
+          <div class="stat-val" style="font-size:18px;"><span class="badge ${sc.score === 1 ? "badge-pass" : "badge-fail"}">${sc.score === 1 ? "1.0 PASS" : "0.0 FAIL"}</span></div>
+        </div>`,
+      )
+      .join("");
+
+    out.innerHTML = `<div class="two-col">
+      <div>
+        <h3 style="margin-top:0;">Turn-by-Turn Execution</h3>
+        ${stepsHtml}
+        <h3>Sanitized Tool Payload (<code>wrapTool</code>)</h3>
+        <pre class="code-preview">${escHtml(res.sanitizedPreview)}</pre>
+      </div>
+      <div>
+        <h3 style="margin-top:0;">Stitched OpenTelemetry &amp; MCP Spans</h3>
+        <div class="results-table-wrap">
+          <table class="results-table">
+            <thead><tr><th>Span</th><th>Service</th><th>Trace</th><th>Time</th></tr></thead>
+            <tbody>${spansHtml}</tbody>
+          </table>
+        </div>
+        <div class="sub-card" style="margin-top:10px;">
+          <strong>Reported Tokens:</strong> ${res.tokenSummary.totalTokens.toLocaleString()}
+          <span class="muted">(Naive sum: ${res.tokenSummary.naiveSumWouldHaveBeen.toLocaleString()} · Duplicates removed: ${res.tokenSummary.duplicatesRemoved} · Cache hit: ${(res.tokenSummary.cacheHitRate * 100).toFixed(1)}%)</span>
+        </div>
+        <h3 style="margin-top:16px;">Live Braintrust / CI Scorers</h3>
+        <div class="bench-grid">${scoresHtml}</div>
+      </div>
+    </div>`;
+  } catch (err) {
+    renderErrorInto(out, err);
+  } finally {
+    if (btn) {
+      btn.disabled = false;
+      btn.textContent = "Run Live Incident";
+    }
+  }
+}
+
 function wireGlobalEvents() {
   const tabBtns = Array.from(document.querySelectorAll(".tab-btn"));
   tabBtns.forEach((btn, idx) => {
@@ -1242,8 +1474,28 @@ function wireGlobalEvents() {
     });
   });
 
+  document.querySelectorAll("[data-copy-coach]").forEach((btn) => {
+    btn.addEventListener("click", async (e) => {
+      const mode = e.currentTarget.dataset.copyCoach || "guide";
+      const prompt =
+        state.status?.coach?.brief?.prompts?.[mode] ||
+        `Coach me through my current stage of Harness Engineering (mode=${mode}). Follow .agents/skills/agent-course-coach/SKILL.md.`;
+      const msg = document.getElementById("rail-coach-msg");
+      try {
+        await navigator.clipboard.writeText(prompt);
+        if (msg) msg.textContent = `Copied "${mode}" prompt for ${state.status?.coach?.preferredAgent || "your AI coach"}!`;
+      } catch {
+        if (msg) msg.textContent = "Run `npm run coach` in your terminal.";
+      }
+    });
+  });
+
   document.getElementById("status-summary-pill")?.addEventListener("click", () => switchTab("progress"));
   document.getElementById("btn-open-progress")?.addEventListener("click", () => switchTab("progress"));
+  document.getElementById("btn-guide-to-journey")?.addEventListener("click", () => switchTab("journey"));
+  document.getElementById("btn-run-live-demo")?.addEventListener("click", () => void executeLiveDemoInUi());
+  document.getElementById("live-scenario-select")?.addEventListener("change", () => void executeLiveDemoInUi());
+  document.getElementById("live-approval-select")?.addEventListener("change", () => void executeLiveDemoInUi());
 
   document.getElementById("btn-progress-verify-all")?.addEventListener("click", async (e) => {
     const btn = e.currentTarget;
@@ -1289,6 +1541,7 @@ function wireGlobalEvents() {
         method: "POST",
         body: JSON.stringify({
           handle: document.getElementById("input-handle").value,
+          preferredAgent: document.getElementById("select-agent")?.value,
           observabilityTrack: document.getElementById("select-track").value,
           journalOptIn: document.getElementById("check-journal").checked,
         }),
@@ -1400,6 +1653,8 @@ async function boot() {
     const [course, status] = await Promise.all([apiJson("/api/course"), apiJson("/api/status")]);
     state.sampleTrace = course.sampleTrace;
     state.stageMarkdown = splitCourseByStage(course.markdown || "");
+    state.overviewMarkdown = course.overviewMarkdown || "";
+    renderFieldGuide();
     renderStatusSummary(status);
     selectStage(recommendedStage());
   } catch (err) {

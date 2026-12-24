@@ -2,10 +2,12 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 
 export type ObservabilityTrack = "braintrust" | "langfuse" | "local";
+export type AgentCliName = "claude" | "opencode" | "pi" | "codex" | "gemini" | "ide";
 
 export interface CourseProfile {
   handle: string;
   observabilityTrack: ObservabilityTrack;
+  preferredAgent?: AgentCliName;
   journalOptIn: boolean;
   initializedAt: string;
   updatedAt: string;

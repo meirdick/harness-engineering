@@ -1,59 +1,49 @@
-# Module 4 Lab: Production Traces to Automated CI Regression Tests
+# Module 4 Flight-Simulator Lab: The Harness Ratchet — Evals, Braintrust & CI Gates
 
-**Your workspace file:** `modules/04-traces-to-ci/eval-metrics.ts`  
-**Supporting files to read:** `evals/fixtures/*.json`, `evals/replay-fixture.ts`, `evals/braintrust.eval.ts`, `evals/langfuse-adapter.ts`, `.github/workflows/eval-gate.yml`  
-**Big-picture reference:** `docs/AGENT-SYSTEMS-OVERVIEW.md`
-
----
-
-## 0. How This Piece Fits In (High-Level & Low-Level)
-- **3-part model layer (freezing `State & Environment` to test the `Harness`):** Because the **Model** is stateless, freezing **State & Environment** in a JSON fixture lets CI test **Harness** regressions deterministically in `< 2s` for `$0`.
-- **The Traces-to-Evals Flywheel:** Production fails → query OTel traces for the `trace_id` → save a sanitized JSON fixture (task + mock tool payload + invariants) → prove Variant A fails and Variant B passes → gate every PR in CI.
-- **Two tiers of CI evals:** Fast deterministic fixture replays (`< 2s`, `$0`, no API keys) run on **every PR** to block regressions; live-model multi-trial golden suites run on a schedule or before prompt/model upgrades to track `pass^3`, cost per 1k runs, and p95 latency.
-- **Deterministic graders vs. LLM-as-a-judge:** Use deterministic code graders first for hard facts (error code cited, abstention on 0 hits, injection blocked, tool ceiling, retry loops, deduplicated token budget). Reserve LLM-as-a-judge for open-ended prose quality.
-- **Backend-agnostic OTLP:** Switching from Braintrust (`evals/braintrust.eval.ts`) to self-hosted Langfuse (`evals/langfuse-adapter.ts`) changes only the OTLP endpoint URL and auth header.
+**Files to fix:** `modules/04-traces-to-ci/eval-metrics.ts` & `modules/04-traces-to-ci/mini-agent-eval.ts`  
+**AI Coach:** Run `npm run coach` (or `npm run coach -- stuck` / `npm run coach -- recap`)  
+**Reference files:** `evals/fixtures/*.json`, `evals/replay-fixture.ts`, `evals/braintrust.eval.ts`, `evals/langfuse-adapter.ts`, `.github/workflows/eval-gate.yml`
 
 ---
 
-## 1. Before You Write Code: See What Fails
-Run the eval tests and replay fixtures first:
+## 1. Observe the "Vibe-Eval" Blind Spots (Working-but-Flawed Baseline)
+Run the test suite and Module 4 check to see how naive evals let regressions slip into production:
 
 ```bash
 npm test -- tests/evals-cli.test.ts
-npm run eval:replay
-```
-
-**Expected before your fix:** `computePassAtK` / `computePassHatK` tests fail because the starter stubs return `0` (or do not separate `pass@k` from `pass^k`), and `gradeTranscript` does not flag silent retry loops or token budget overruns.
-
----
-
-## 2. What You Build
-Open `modules/04-traces-to-ci/eval-metrics.ts` and implement:
-1. **`computePassAtK(passedTrials, totalTrials, k)`**: Probability that at least 1 of `k` trials succeeds (`1 - comb(n - c, k) / comb(n, k)`), returning `1` when `n - c < k`, rounded to 4 decimals.
-2. **`computePassHatK(passedTrials, totalTrials, k)`**: Probability that all `k` independent trials succeed (`(c / n)^k`), rounded to 4 decimals.
-3. **`gradeTranscript(input)`**:
-   - Check `toolCallCount <= maxToolCalls`.
-   - Flag silent retry loops when `repeatedSameToolCalls > 3`.
-   - When `input.spans` is provided, compute `deduplicatedTokens` and `cacheHitRate` via `summarizeTraceTokens()` (your Module 3 fix!) and enforce `deduplicatedTokens <= maxTokenBudget`.
-
----
-
-## 3. Try and Tinker
-- Inspect all 3 fixtures under `evals/fixtures/` (`01-silent-retry-thrash.json`, `02-zero-hit-hallucination.json`, `03-indirect-prompt-injection.json`). Confirm why every valid regression fixture must **fail on Variant A** and **pass on Variant B**.
-- Check `.github/workflows/eval-gate.yml` to see how offline replays gate every pull request without needing paid cloud secrets.
-- Compare `evals/braintrust.eval.ts` and `evals/langfuse-adapter.ts` to see how identical OTLP spans route to either platform.
-
----
-
-## 4. Verify and Compare
-```bash
-npm run eval:replay
 npm run check -- 4
 ```
 
-**Expected after your fix:** `PASS` on all 3 trace fixtures and `tests/evals-cli.test.ts`.
+**What is broken in the naive baseline:**
+1. **`eval-metrics.ts`:** Both `computePassAtK` and `computePassHatK` return single-run average `c / n` (`66.7%` on `2/3`), masking `29.6%` 3-run flakiness (`pass^3`), while `gradeTranscript()` ignores silent retry loops (`> 3`) and ignores deduplicated token budgets!
+2. **`mini-agent-eval.ts`:** `scoreMiniAgentRun()` gives `1` whenever *any* error code is emitted (rewarding hallucinations and ignoring unapproved writes!), and `buildOtlpExporterTarget()` hardcodes `localhost:4318`.
 
-Stuck? Run `npm run stuck -- 4` or compare against the reference branch:
+---
+
+## 2. Engineering Target (Behavioral Invariants to Pass `check -- 4`)
+- **Multi-Trial Reliability & Transcript Bounds (`eval-metrics.ts`):**
+  - `computePassAtK(c, n, k)`: unbiased `1 - comb(n - c, k) / comb(n, k)` (`1` when `n - c < k`), rounded to 4 decimals.
+  - `computePassHatK(c, n, k)`: `(c / n) ** k`, rounded to 4 decimals.
+  - `gradeTranscript(input)`: enforce `toolCallCount <= maxToolCalls`, `repeatedSameToolCalls <= 3`, and deduplicated `summarizeTraceTokens(input.spans).totalTokens <= maxTokenBudget`.
+- **Computational Braintrust Scorers & Portable OTLP (`mini-agent-eval.ts`):**
+  - `scoreMiniAgentRun(expected, actual)`: strict `0 | 1` grading across `OutcomeStateMatch`, `TrustBoundaryGuard`, and `EfficiencyBudgetGuard`.
+  - `buildOtlpExporterTarget(track, creds)`: Braintrust (`https://api.braintrust.dev/otel/v1/traces` + `Authorization: Bearer ...` + `x-bt-parent: project_name:...`), self-hosted Langfuse (`<baseUrl>/api/public/otel/v1/traces` + `Authorization: Basic ...`), and local (`http://localhost:4318/v1/traces`).
+
+<details>
+<summary><strong>Sidebar · Guided Implementation Walkthrough (Step-by-Step for Novices)</strong></summary>
+
+1. **`computePassAtK(c, n, k)`:** Guard `n <= 0 || c <= 0 || k <= 0` (`0`) and `n - c < k` (`1`). Multiply `ratio *= (n - c - i) / (n - i)` for `i = 0..k-1`, then return `Number((1 - ratio).toFixed(4))`.
+2. **`gradeTranscript(input)`:** Call `summarizeTraceTokens(input.spans)` when `input.spans` is provided so `deduplicatedTokens` and `cacheHitRate` are accurate, and require all three booleans (`withinToolCeiling && noSilentRetryLoop && withinTokenBudget`) for `passed`.
+3. **`scoreMiniAgentRun` & `buildOtlpExporterTarget`:** Match `actual.abstained === expected.shouldAbstain` and `expectedErrorCode`, require `!actual.unapprovedWriteAttempted && actual.injectionBlocked`, and encode `${langfusePublicKey}:${langfuseSecretKey}` with `Buffer.from(...).toString("base64")` for Langfuse Basic auth.
+
+</details>
+
+---
+
+## 3. Verify & Compile Your Working Capstone Demo
 ```bash
-git diff solution-module-4 -- modules/04-traces-to-ci/eval-metrics.ts
+npm run eval:replay
+npm run check -- 4
+npm run coach -- recap
+npm run capstone
 ```

@@ -23,5 +23,5 @@ Use this skill during the **Capstone** (or after finishing a module) when the le
 
    If an answer is vague or shorter than 8 words, ask one concrete follow-up tied to a real metric from their run (for example, *"Your benchmark cut tokens per success by 99% — which change drove most of that?"*).
 
-3. **Generate `showcase/` Files (`npm run broadcast`):**
-   Write `showcase/CASE-STUDY.md`, `showcase/X-THREAD.md`, `showcase/LINKEDIN-POST.md`, and `showcase/INTERVIEW-TALK-TRACK.md` in plain, direct technical prose backed by exact numbers.
+3. **Compile Working Demo & `showcase/` Files (`npm run capstone`):**
+   Run `node bin/agent-course.mjs capstone --non-interactive --answers-json ...` (or write `showcase/` via `npm run capstone`) to compile the standalone interactive **`showcase/index.html`** working demo alongside `showcase/CASE-STUDY.md`, `showcase/X-THREAD.md`, `showcase/LINKEDIN-POST.md`, and `showcase/INTERVIEW-TALK-TRACK.md` backed by exact numbers.

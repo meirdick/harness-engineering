@@ -94,10 +94,18 @@ describe("Course CLI DX & Companion UI Server", () => {
 
       const broadcastCode = await runCli(["broadcast", "--non-interactive", "--json"], sandbox);
       expect(broadcastCode).toBe(0);
+      expect(existsSync(resolve(sandbox, "showcase/index.html"))).toBe(true);
       expect(existsSync(resolve(sandbox, "showcase/CASE-STUDY.md"))).toBe(true);
       expect(existsSync(resolve(sandbox, "showcase/X-THREAD.md"))).toBe(true);
       expect(existsSync(resolve(sandbox, "showcase/LINKEDIN-POST.md"))).toBe(true);
       expect(existsSync(resolve(sandbox, "showcase/INTERVIEW-TALK-TRACK.md"))).toBe(true);
+
+      const capstoneHtml = readFileSync(resolve(sandbox, "showcase/index.html"), "utf8");
+      expect(capstoneHtml).toContain("<!doctype html>");
+      expect(capstoneHtml).toContain("@testdev");
+
+      const coachCode = await runCli(["coach", "guide", "--print", "--json"], sandbox);
+      expect(coachCode).toBe(0);
 
       const caseStudy = readFileSync(resolve(sandbox, "showcase/CASE-STUDY.md"), "utf8");
       expect(caseStudy).toContain("@testdev");
@@ -133,6 +141,20 @@ describe("Course CLI DX & Companion UI Server", () => {
       };
       expect(courseJson.markdown).toContain("Module 1");
       expect(courseJson.sampleTrace.tokenSummary.totalTokens).toBe(1345);
+
+      const svgRes = await fetch(`${base}/assets/agent-harness-architecture.svg`);
+      expect(svgRes.status).toBe(200);
+      expect(await svgRes.text()).toContain("<svg");
+
+      const demoRes = await fetch(`${base}/api/demo`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ scenarioId: "checkout-504" }),
+      });
+      expect(demoRes.status).toBe(200);
+      const demoJson = (await demoRes.json()) as { scenario: { id: string }; steps: unknown[] };
+      expect(demoJson.scenario.id).toBe("checkout-504");
+      expect(demoJson.steps.length).toBeGreaterThan(0);
     } finally {
       await srv.close();
     }

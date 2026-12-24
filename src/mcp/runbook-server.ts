@@ -1,5 +1,6 @@
 import { context, propagation, trace, SpanStatusCode, type Tracer } from "@opentelemetry/api";
 import { W3CTraceContextPropagator } from "@opentelemetry/core";
+import { extractMcpTraceCarrier } from "../../modules/03-tracing-token-math/mcp-trace-context.js";
 import { OTEL_CONVENTIONS } from "../telemetry/conventions.js";
 
 export interface McpToolRequest {
@@ -102,10 +103,7 @@ export async function handleMcpToolCall(
 ): Promise<McpToolResponse> {
   const tracer = customTracer ?? trace.getTracer("incident-runbook-mcp");
 
-  const carrier: Record<string, string> = {};
-  if (request._meta?.traceparent) carrier.traceparent = request._meta.traceparent;
-  if (request._meta?.tracestate) carrier.tracestate = request._meta.tracestate;
-  if (request._meta?.baggage) carrier.baggage = request._meta.baggage;
+  const carrier = extractMcpTraceCarrier(request._meta);
 
   // Use global propagator first; fall back to explicit W3CTraceContextPropagator so extraction
   // works reliably even when a process hasn't installed a global propagator.

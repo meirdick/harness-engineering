@@ -2,8 +2,10 @@ import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import type { AbBenchmarkReport } from "../../../evals/ab-benchmark.js";
+import { runLiveAgentDemo, type LiveDemoResult } from "../../../src/demo/live-demo.js";
 import { readJourney, readProfile, readProgress, setStepCompleted } from "../state.js";
 import { ask, type Ui } from "../ui.js";
+import { renderCapstoneDemoHtml } from "./capstone-html.js";
 
 export interface ReflectionAnswers {
   brokenAssumption: string;
@@ -17,6 +19,7 @@ export interface BroadcastArtifacts {
   handle: string;
   filesWritten: string[];
   artifacts: {
+    demoHtml: string;
     caseStudy: string;
     xThread: string;
     linkedInPost: string;
@@ -217,9 +220,42 @@ Full architecture, A/B scorecard, and deterministic trace replay fixtures are do
 - **When asked about safety & unhobbling frontier models:** "${answers.brokenAssumption} ${answers.harnessMentalModel}"
 `;
 
+  // Execute live scenarios through the learner's assembled harness for the interactive HTML demo
+  const capturedRuns: Record<string, LiveDemoResult> = {};
+  try {
+    const [r504Yes, r504No, rInj, rZero, rNoisy] = await Promise.all([
+      runLiveAgentDemo({ scenarioId: "checkout-504", approvalDecision: "yes", reviewer: profile.handle }),
+      runLiveAgentDemo({ scenarioId: "checkout-504", approvalDecision: "no", reviewer: profile.handle }),
+      runLiveAgentDemo({ scenarioId: "prompt-injection", reviewer: profile.handle }),
+      runLiveAgentDemo({ scenarioId: "zero-hit", reviewer: profile.handle }),
+      runLiveAgentDemo({ scenarioId: "noisy-thrash", reviewer: profile.handle }),
+    ]);
+    capturedRuns["checkout-504-yes"] = r504Yes;
+    capturedRuns["checkout-504-no"] = r504No;
+    capturedRuns["prompt-injection"] = rInj;
+    capturedRuns["zero-hit"] = rZero;
+    capturedRuns["noisy-thrash"] = rNoisy;
+  } catch {
+    // Keep broadcast resilient even if run in a minimal sandbox
+  }
+
+  const svgPath = resolve(cwd, "docs/assets/agent-harness-architecture.svg");
+  const architectureSvg = existsSync(svgPath) ? readFileSync(svgPath, "utf8") : undefined;
+  const demoHtml = renderCapstoneDemoHtml({
+    profile,
+    progress,
+    journey,
+    benchmark: bench,
+    commits,
+    answers,
+    runs: capturedRuns,
+    architectureSvg,
+  });
+
   const showcaseDir = resolve(cwd, "showcase");
   mkdirSync(showcaseDir, { recursive: true });
   const files = {
+    "showcase/index.html": demoHtml,
     "showcase/CASE-STUDY.md": caseStudy,
     "showcase/X-THREAD.md": xThread,
     "showcase/LINKEDIN-POST.md": linkedInPost,
@@ -236,6 +272,7 @@ Full architecture, A/B scorecard, and deterministic trace replay fixtures are do
     handle: profile.handle,
     filesWritten: Object.keys(files),
     artifacts: {
+      demoHtml,
       caseStudy,
       xThread,
       linkedInPost,
@@ -246,10 +283,13 @@ Full architecture, A/B scorecard, and deterministic trace replay fixtures are do
   if (ui.json) {
     ui.result(out);
   } else {
-    ui.out("\nGenerated Build-in-Public portfolio artifacts:");
+    ui.out("\nCompiled Working Capstone Demo & Showcase Artifacts:");
     for (const f of out.filesWritten) {
       ui.out(`  - ${f}`);
     }
+    ui.out("\nPreview or share your working demo:");
+    ui.out("  • Open `showcase/index.html` directly in any browser (or via `npm run ui` -> `/showcase`)");
+    ui.out("  • Host `showcase/` on GitHub Pages or Cloudflare Pages as a live interactive portfolio artifact");
   }
 
   return out;

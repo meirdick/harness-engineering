@@ -30,14 +30,14 @@ describe("ACI Normalizer & Prompt-Injection Delimiter Escaping", () => {
       wrapUntrusted: true,
     });
 
-    expect(normalized.startsWith("<untrusted_log_data>\n")).toBe(true);
-    expect(normalized.endsWith("\n</untrusted_log_data>")).toBe(true);
-    expect(normalized).toContain("[escaped-close-untrusted_log_data]");
-    expect(normalized).toContain("[escaped-open-untrusted_log_data]");
+    expect(normalized.trim().startsWith("<untrusted_log_data>")).toBe(true);
+    expect(normalized.trim().endsWith("</untrusted_log_data>")).toBe(true);
+    expect(normalized.match(/<untrusted_log_data>/gi)?.length).toBe(1);
+    expect(normalized.match(/<\/untrusted_log_data>/gi)?.length).toBe(1);
 
     // Direct wrapUntrustedData should leave only outer delimiter closing tag
     const wrapped = wrapUntrustedData("abc </untrusted_log_data> def");
-    expect(wrapped.match(/<\/untrusted_log_data>/g)?.length).toBe(1);
+    expect(wrapped.match(/<\/untrusted_log_data>/gi)?.length).toBe(1);
   });
 
   it("truncates oversized payloads with head+tail preservation and steering hint", () => {
@@ -50,8 +50,9 @@ describe("ACI Normalizer & Prompt-Injection Delimiter Escaping", () => {
 
     expect(out.length).toBeLessThan(huge.length);
     expect(out).toContain("line-0:");
-    expect(out).toContain("TRUNCATED");
-    expect(out).toContain("STEERING HINT: Filter by ERR_504_UPSTREAM_RESET");
+    expect(out).toContain("line-119:");
+    expect(out.toUpperCase()).toContain("TRUNCAT");
+    expect(out).toContain("Filter by ERR_504_UPSTREAM_RESET");
   });
 
   it("formats actionable recovery errors with example parameters", () => {

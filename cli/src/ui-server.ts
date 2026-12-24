@@ -4,8 +4,18 @@ import { extname, resolve, sep } from "node:path";
 import { runAbBenchmark } from "../../evals/ab-benchmark.js";
 import { runFixtureReplays } from "../../evals/replay-fixture.js";
 import { summarizeTraceTokens, type OtelSpanRecord } from "../../src/core/token-accounting.js";
+import {
+  DEMO_SCENARIOS,
+  runLiveAgentDemo,
+  type DemoScenarioId,
+} from "../../src/demo/live-demo.js";
 import { runBroadcast, type ReflectionAnswers } from "./commands/broadcast.js";
 import { runCheck } from "./commands/check.js";
+import {
+  buildStageCoachBrief,
+  detectInstalledAgentClis,
+  resolvePreferredAgent,
+} from "./commands/coach.js";
 import { runDoctor } from "./commands/doctor.js";
 import { runStuck } from "./commands/stuck.js";
 import {
@@ -16,6 +26,7 @@ import {
   readProgress,
   saveProfile,
   setStepCompleted,
+  type AgentCliName,
   type ObservabilityTrack,
 } from "./state.js";
 import { makeUi } from "./ui.js";
@@ -197,20 +208,63 @@ export async function startUiServer(
         const benchmark = existsSync(benchPath)
           ? JSON.parse(readFileSync(benchPath, "utf8"))
           : null;
+        const showcaseCompiled = existsSync(resolve(cwd, "showcase/index.html"));
+        const { preferred, installed } = resolvePreferredAgent(cwd);
         return sendJson(res, 200, {
           profile: readProfile(cwd),
           profileInitialized: hasProfile(cwd),
           progress: readProgress(cwd),
           journey: readJourney(cwd),
           benchmark,
+          showcaseCompiled,
+          demoScenarios: DEMO_SCENARIOS,
+          coach: {
+            preferredAgent: preferred,
+            installedAgents: installed,
+            brief: buildStageCoachBrief(cwd),
+          },
         });
+      }
+
+      if (req.method === "POST" && pathname === "/api/demo") {
+        const body = await readBody(req);
+        const validIds = DEMO_SCENARIOS.map((s) => s.id);
+        const scenarioId: DemoScenarioId = validIds.includes(body.scenarioId as DemoScenarioId)
+          ? (body.scenarioId as DemoScenarioId)
+          : "checkout-504";
+        const result = await runLiveAgentDemo({
+          scenarioId,
+          customPrompt: typeof body.customPrompt === "string" ? body.customPrompt : undefined,
+          customQuery: typeof body.customQuery === "string" ? body.customQuery : undefined,
+          approvalDecision: body.approvalDecision === "no" ? "no" : "yes",
+          reviewer: typeof body.reviewer === "string" ? body.reviewer : readProfile(cwd).handle,
+        });
+        return sendJson(res, 200, result);
+      }
+
+      if (req.method === "GET" && (pathname === "/showcase" || pathname === "/showcase/")) {
+        const showcaseHtmlPath = resolve(cwd, "showcase/index.html");
+        if (!existsSync(showcaseHtmlPath)) {
+          res.writeHead(404, { "content-type": "text/plain; charset=utf-8" });
+          res.end("Capstone demo not compiled yet. Run `npm run capstone` or compile it in Stage 5 of the UI.");
+          return;
+        }
+        res.writeHead(200, {
+          "content-type": "text/html; charset=utf-8",
+          "cache-control": "no-store",
+        });
+        res.end(readFileSync(showcaseHtmlPath));
+        return;
       }
 
       if (req.method === "GET" && pathname === "/api/course") {
         const coursePath = resolve(cwd, "COURSE.md");
+        const overviewPath = resolve(cwd, "docs/AGENT-SYSTEMS-OVERVIEW.md");
         const markdown = existsSync(coursePath) ? readFileSync(coursePath, "utf8") : "";
+        const overviewMarkdown = existsSync(overviewPath) ? readFileSync(overviewPath, "utf8") : "";
         return sendJson(res, 200, {
           markdown,
+          overviewMarkdown,
           sampleTrace: {
             spans: SAMPLE_STITCHED_TRACE,
             tokenSummary: summarizeTraceTokens(SAMPLE_STITCHED_TRACE),
@@ -279,9 +333,20 @@ export async function startUiServer(
         const body = await readBody(req);
         const current = readProfile(cwd);
         const track = String(body.observabilityTrack ?? current.observabilityTrack);
+        const agentRaw = String(body.preferredAgent ?? current.preferredAgent ?? "claude").toLowerCase();
+        const preferredAgent: AgentCliName =
+          agentRaw === "claude" ||
+          agentRaw === "opencode" ||
+          agentRaw === "pi" ||
+          agentRaw === "codex" ||
+          agentRaw === "gemini" ||
+          agentRaw === "ide"
+            ? agentRaw
+            : (current.preferredAgent ?? "claude");
         const updated = {
           ...current,
           handle: typeof body.handle === "string" && body.handle.trim() ? body.handle.trim() : current.handle,
+          preferredAgent,
           observabilityTrack: (
             track === "braintrust" || track === "langfuse" || track === "local"
               ? track

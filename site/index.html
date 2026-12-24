@@ -87,7 +87,7 @@
             <span class="hero-subhead">Building, Tracing, and Evaluating AI Agents</span>
           </h1>
           <p class="hero-lead">
-            A hands-on course for engineers who want AI agents that stay safe, fast, and debuggable in production. Build a stateful agent with code-enforced approvals, trace every call across Workers, Claude, and MCP with OpenTelemetry, and gate pull requests with sub-2s regression replays.
+            Books explain what an agent harness is. <strong>This repo drops you into a live working-but-flawed agent on Minute 1—paired with your own local AI coach (<code>claude</code>, <code>opencode</code>, <code>pi</code>, <code>codex</code>).</strong> Diagnose real trace failures, push live benchmarks to SLA, and compile a shareable interactive <strong>Capstone Demo (<code>showcase/index.html</code>)</strong>.
           </p>
           <div class="hero-cta">
             <a class="btn btn-primary" href="#quickstart">Quick Start (2 min)</a>
@@ -178,27 +178,31 @@
       <div class="container">
         <div class="section-head">
           <p class="section-kicker">01 // Why This Course Exists</p>
-          <h2>Prompts do not enforce production invariants. Engineering does.</h2>
+          <h2>If you're not the model, you're the harness.</h2>
           <p class="section-sub">
-            This course breaks every AI agent into three parts — <strong>The Model</strong>, <strong>The Harness</strong>, and <strong>State &amp; Environment</strong>. You rarely retrain the model to fix production bugs; you spend four focused modules engineering the harness and the state entering context.
+            Grounded in foundational work from O'Reilly Radar, LangChain, Anthropic Labs, and martinfowler.com, this course balances <strong>Agent = Model + Harness</strong> with a <strong>2-Bucket (State + Environment) × 3-Pillar</strong> model—and has you build, trace, and evaluate a real Pi + Cloudflare + MCP + Braintrust mini-agent across four hands-on modules.
           </p>
         </div>
 
-        <div class="triad-strip" aria-label="Three-part agent architecture">
+        <figure style="margin:0 0 28px;padding:12px;border:1px solid var(--border);border-radius:12px;background:#fbfaf7;">
+          <img src="assets/agent-harness-architecture.svg" alt="Agent = Model + Harness decomposed into State Bucket (Context Injection, Control & Orchestration, Persistence & Identity) and Environment Bucket (Action Surface, Trust Boundaries & Governance, Observe Verify & Evolve)" style="display:block;width:100%;height:auto;border-radius:6px;" loading="lazy">
+        </figure>
+
+        <div class="triad-strip" aria-label="Model plus two harness buckets">
           <div class="triad-card">
-            <span class="triad-num">01 · The Model</span>
+            <span class="triad-num">Center · The Model</span>
             <h3>Stateless brain</h3>
-            <p>Reasons over the current context window and emits text or tool requests. No memory between turns and no side effects.</p>
+            <p>Reasons over the assembled context window and decides text or tool requests. No memory between calls and no direct side effects.</p>
           </div>
           <div class="triad-card triad-card-accent">
-            <span class="triad-num">02 · The Harness</span>
-            <h3>Deterministic loop &amp; safety</h3>
-            <p>Runs each turn, validates schemas, parks unsafe writes (<code>ToolPark</code>), triggers compaction, and emits OTel spans.</p>
+            <span class="triad-num">Bucket 1 · State (Pillars 1–3)</span>
+            <h3>Context, control &amp; persistence</h3>
+            <p>Exact BM25 context injection, turn loop &amp; prefix-preserving compaction, Durable Object SQLite checkpoints, and durable replay identity.</p>
           </div>
           <div class="triad-card">
-            <span class="triad-num">03 · State &amp; Environment</span>
-            <h3>Memory, tools &amp; context</h3>
-            <p>Durable Object SQLite transcripts, FTS5 log indexes, prompt sections, files, external APIs, and MCP servers.</p>
+            <span class="triad-num">Bucket 2 · Environment (Pillars 4–6)</span>
+            <h3>Action, trust &amp; feedback</h3>
+            <p>Pi tools &amp; MCPs, code-enforced <code>ToolPark</code> gates &amp; escaped fences, OTel/Cloudflare traces, exact token math, Braintrust evals &amp; CI ratchet.</p>
           </div>
         </div>
 
@@ -244,10 +248,10 @@
           </article>
 
           <article class="card">
-            <span class="card-tag">Verifiable portfolio</span>
-            <h3>Finish with a public repo and benchmark</h3>
+            <span class="card-tag">Shareable proof of work</span>
+            <h3>Compile a working interactive Capstone Demo</h3>
             <p>
-              Run <code>npm run broadcast</code> after all 4 checks pass to generate a metric-backed case study and interview talk track in <code>showcase/</code> directly from your verified numbers.
+              Run <code>npm run capstone</code> after all 4 checks pass to compile a standalone interactive <code>showcase/index.html</code> simulator—captured from your live code and 120-trial benchmark—plus your case study and talk track.
             </p>
           </article>
         </div>
@@ -294,12 +298,12 @@
             </button>
             <button type="button" class="stage-tab" role="tab" id="tab-stage-3" aria-selected="false" aria-controls="panel-stage" data-stage="3">
               <span class="tab-code">Module 4</span>
-              <span class="tab-title">Traces to CI Evals</span>
+              <span class="tab-title">The Harness Ratchet</span>
               <span class="tab-time">75 min</span>
             </button>
             <button type="button" class="stage-tab" role="tab" id="tab-stage-4" aria-selected="false" aria-controls="panel-stage" data-stage="4">
               <span class="tab-code">Capstone</span>
-              <span class="tab-title">Verify &amp; Showcase</span>
+              <span class="tab-title">Compile Working Demo</span>
               <span class="tab-time">30 min</span>
             </button>
           </div>
@@ -553,24 +557,24 @@
         <div class="modes-grid">
           <article class="mode-card mode-recommended">
             <div class="mode-head">
-              <span class="badge badge-accent">Recommended</span>
-              <h3>Local Stage-by-Stage Web UI</h3>
+              <span class="badge badge-accent">AI-First Default</span>
+              <h3>Your Own Local AI Agent Coach</h3>
             </div>
             <p>
-              Run <code>npm run ui</code> and open <code>http://localhost:4310</code>. It opens directly to your current stage, hides later tools until you reach them, tracks your Progress checklist, and includes the Module 3 trace waterfall toggle.
+              <code>npm run init</code> detects <code>claude</code>, <code>opencode</code>, <code>pi</code>, <code>codex</code>, or <code>gemini</code> on your machine. Run <code>npm run coach</code> (or open the repo in Cursor/Antigravity) and your agent guides what to read, demos live bugs, nudges when you're stuck, and recaps what you learned.
             </p>
-            <div class="mode-cmd"><code>npm run ui</code></div>
+            <div class="mode-cmd"><code>npm run coach</code></div>
           </article>
 
           <article class="mode-card">
             <div class="mode-head">
-              <span class="badge">Claude Code · Codex · Antigravity</span>
-              <h3>Interactive Coding-Agent Coach</h3>
+              <span class="badge">Browser Workbench</span>
+              <h3>Local Web UI &amp; Live Agent Lab</h3>
             </div>
             <p>
-              Open the cloned repo in your coding agent and say <em>"Start the course"</em>. The bundled coach skill (<code>.claude/skills/agent-course-coach/SKILL.md</code>) checks your progress, grades against <code>docs/RUBRIC.md</code>, and walks you through one stage at a time.
+              Run <code>npm run ui</code> and open <code>http://localhost:4310</code>. Read the <strong>Guided Path</strong> with collapsible sidebars, execute your code in the <strong>Live Agent Lab</strong>, browse the <strong>Field Guide</strong>, and preview your compiled <code>/showcase</code> demo.
             </p>
-            <div class="mode-cmd"><code>"Start the course"</code></div>
+            <div class="mode-cmd"><code>npm run ui</code></div>
           </article>
 
           <article class="mode-card">
@@ -616,7 +620,8 @@
             <pre class="terminal-pre"><code id="quickstart-code">git clone https://github.com/meirdick/harness-engineering.git
 cd harness-engineering
 npm install
-npm run init</code></pre>
+npm run init
+npm run coach</code></pre>
             <p class="sr-only" id="copy-status" aria-live="polite"></p>
           </div>
         </div>

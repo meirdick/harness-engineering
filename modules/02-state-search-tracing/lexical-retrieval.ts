@@ -1,35 +1,31 @@
 /**
- * TODO (Module 2): Escape raw user/model queries so SQLite FTS5 never throws syntax errors
- * on hyphens, colons, dots, or slashes (e.g. `req-9f81c2a` or `ERR_504_UPSTREAM_RESET`).
+ * NAIVE BASELINE (Module 2):
+ * Passes `rawQuery` straight through to SQLite FTS5 `MATCH ?` without quoting tokens!
+ * Consequence: Single words like `ERR_504_UPSTREAM_RESET` work, while hyphenated IDs or punctuation
+ * like `req-9f81c2a` or `checkout-api:504` parse `-` as the FTS5 `NOT` operator or throw syntax errors!
  *
- * Requirements:
- * - Split on whitespace, trim surrounding quotes, keep tokens containing `[a-zA-Z0-9_]`.
- * - Escape embedded double quotes (`""`) and wrap each token in double quotes.
- * - Join with `" OR "` when `operator === "OR"`, otherwise `" "`.
- *
- * See: modules/02-state-search-tracing/LAB.md
- * Compare reference: git show solution:modules/02-state-search-tracing/lexical-retrieval.ts
+ * Goal: Tokenize safely and quote search terms so FTS5 matches punctuation/hyphenated IDs literally
+ * (and support joining tokens with `" OR "` when `operator === "OR"`).
  */
-export function sanitizeFtsQuery(rawQuery: string, _operator: "AND" | "OR" = "AND"): string {
-  // TODO: Quote each FTS5 token safely so punctuation does not trigger syntax errors.
+export function sanitizeFtsQuery(rawQuery: string, operator: "AND" | "OR" = "AND"): string {
+  void operator;
   return rawQuery.trim();
 }
 
 /**
- * TODO (Module 2): Extract the highest-signal intact line from a multi-line log message
- * so noisy 25 KB stack dumps never slice an error code or commit SHA in half.
+ * NAIVE BASELINE (Module 2):
+ * Takes only the very first line of `message` (or the raw FTS5 `fallbackSnippet`).
+ * Consequence: In a 25 KB (230-line) noisy ANSI stack dump where the real `ROOT_CAUSE ... ERR_*`
+ * sits at line 115, line 0 is just an irrelevant `[WARN] worker-frame-0`!
  *
- * Requirements:
- * - Split `message` into trimmed non-empty lines.
- * - Score each line: +2 per matching query term (case-insensitive) and +1 if the line
- *   contains `ERR_*`, `ROOT_CAUSE`, `FATAL`, or `OOMKilled`.
- * - Return the best scoring line, or `fallbackSnippet` if no line scores above 0.
+ * Goal: Score intact non-empty lines against the query terms and high-signal error markers
+ * (`ERR_*`, `ROOT_CAUSE`, `FATAL`, `OOMKilled`) so the real root-cause line surfaces intact.
  */
 export function extractBestMatchingExcerpt(
-  _message: string,
+  message: string,
   _rawQuery: string,
   fallbackSnippet: string,
 ): string {
-  // TODO: Score lines and return the highest-signal intact line.
-  return fallbackSnippet;
+  const firstLine = message.split("\n")[0]?.trim();
+  return firstLine || fallbackSnippet;
 }

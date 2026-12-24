@@ -5,16 +5,19 @@ import {
   appendJourneyMilestone,
   readProfile,
   saveProfile,
+  type AgentCliName,
   type CourseProfile,
   type ObservabilityTrack,
 } from "../state.js";
 import { ask, confirm, makeUi, table, type Ui } from "../ui.js";
 import { startUiServer } from "../ui-server.js";
+import { detectInstalledAgentClis, runCoach } from "./coach.js";
 import { runDoctor, type DoctorReport } from "./doctor.js";
 
 export interface InitOptions {
   handle?: string;
   track?: ObservabilityTrack;
+  agent?: AgentCliName;
   journal?: boolean;
   yes?: boolean;
   launchUi?: boolean;
@@ -78,14 +81,35 @@ function printDoctorTable(ui: Ui, report: DoctorReport): void {
 
 export async function runInit(ui: Ui, opts: InitOptions = {}, cwd = process.cwd()): Promise<CourseProfile> {
   const existing = readProfile(cwd);
+  const detectedAgents = detectInstalledAgentClis();
   let handle = opts.handle ?? existing.handle;
   let track: ObservabilityTrack = opts.track ?? existing.observabilityTrack;
+  let preferredAgent: AgentCliName =
+    opts.agent ?? existing.preferredAgent ?? detectedAgents[0] ?? "claude";
   let journalOptIn = opts.journal ?? existing.journalOptIn;
   const interactive = !ui.nonInteractive && !ui.json && process.stdin.isTTY;
 
   if (interactive && !opts.yes) {
-    ui.step("Configuring Harness Engineering setup (Stage 0 prerequisite)...");
+    ui.step("Configuring AI-First Harness Engineering setup (Stage 0)...");
     handle = await ask("GitHub / builder handle for showcase attribution", handle);
+    const detectedHint =
+      detectedAgents.length > 0 ? ` [detected: ${detectedAgents.join(", ")}]` : "";
+    const agentAnswer = (
+      await ask(
+        `Default AI coding agent coach (claude / opencode / pi / codex / gemini / ide)${detectedHint}`,
+        preferredAgent,
+      )
+    ).toLowerCase();
+    if (
+      agentAnswer === "claude" ||
+      agentAnswer === "opencode" ||
+      agentAnswer === "pi" ||
+      agentAnswer === "codex" ||
+      agentAnswer === "gemini" ||
+      agentAnswer === "ide"
+    ) {
+      preferredAgent = agentAnswer;
+    }
     const trackAnswer = (
       await ask("Observability backend track (braintrust / langfuse / local)", track)
     ).toLowerCase();
@@ -102,6 +126,7 @@ export async function runInit(ui: Ui, opts: InitOptions = {}, cwd = process.cwd(
   const profile: CourseProfile = {
     handle,
     observabilityTrack: track,
+    preferredAgent,
     journalOptIn,
     initializedAt: existing.initializedAt || now,
     updatedAt: now,
@@ -206,6 +231,7 @@ export async function runInit(ui: Ui, opts: InitOptions = {}, cwd = process.cwd(
       ["Setting", "Value"],
       [
         ["Handle", profile.handle],
+        ["Default AI Coach Agent", `${profile.preferredAgent ?? "claude"}${detectedAgents.length > 0 ? ` (detected: ${detectedAgents.join(", ")})` : ""}`],
         ["Observability Track", profile.observabilityTrack],
         ["Build-in-Public Journal", profile.journalOptIn ? "enabled (.course/journey.json)" : "disabled"],
         [".dev.vars scaffold", createdDevVars ? "created from .dev.vars.example" : "already exists"],
@@ -257,9 +283,25 @@ export async function runInit(ui: Ui, opts: InitOptions = {}, cwd = process.cwd(
       process.once("SIGTERM", stop);
     });
   } else {
-    ui.out("\nSetup complete. Next steps:");
-    ui.out("  - Run `npm run ui` to open the stage-by-stage guide (http://localhost:4310).");
-    ui.out("  - Or open COURSE.md and begin Module 1 (modules/01-safe-harness/LAB.md).");
+    if (
+      interactive &&
+      !opts.noUi &&
+      preferredAgent !== "ide" &&
+      detectedAgents.includes(preferredAgent)
+    ) {
+      const launchCoachNow = await confirm(
+        `Launch '${preferredAgent}' as your interactive AI Course Coach right now?`,
+        false,
+      );
+      if (launchCoachNow) {
+        runCoach(ui, { agent: preferredAgent, mode: "guide" }, cwd);
+        return profile;
+      }
+    }
+    ui.out("\nSetup complete. Your AI-first workflow commands:");
+    ui.out(`  - \`npm run coach\` -> Launch '${preferredAgent}' (or print prompt) to guide you through Module 1`);
+    ui.out("  - `npm run demo`  -> Run the working-but-flawed live agent right now");
+    ui.out("  - `npm run ui`    -> Open the Guided Path & Live Agent Lab (http://localhost:4310)");
   }
 
   return profile;

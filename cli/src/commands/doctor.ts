@@ -175,7 +175,20 @@ export async function runDoctor(ui: Ui, cwd = process.cwd()): Promise<DoctorRepo
     fix: "Copy .dev.vars.example to .dev.vars and set missing keys when running live Cloudflare, Claude, or Braintrust/Langfuse labs",
   });
 
-  // 6. Git & GitHub CLI
+  // 6. Local AI Coding Agent CLI detection (claude, opencode, pi, codex, gemini)
+  const agentBins = ["claude", "opencode", "pi", "codex", "gemini"].filter((b) => which(b));
+  const hasCoachSkill = existsSync(resolve(cwd, ".agents/skills/agent-course-coach/SKILL.md"));
+  checks.push({
+    name: "ai-coach-agent",
+    status: hasCoachSkill ? "PASS" : "WARN",
+    detail:
+      agentBins.length > 0
+        ? `Detected local agent CLI(s): ${agentBins.join(", ")} (launch anytime with \`npm run coach\`)`
+        : "No standalone agent CLI on PATH — open repo in Cursor/Antigravity/IDE or install claude/opencode/pi/codex",
+    fix: hasCoachSkill ? undefined : "Restore .agents/skills/agent-course-coach/SKILL.md",
+  });
+
+  // 7. Git & GitHub CLI
   const hasGit = which("git");
   const hasGh = which("gh");
   checks.push({

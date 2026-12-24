@@ -2,21 +2,31 @@
 
 **Building, Tracing, and Evaluating AI Agents**
 
-This is a practical, open-source course on building reliable AI agents. You work on a single incident-triage agent running on Cloudflare Durable Objects, add exact-match log search, connect OpenTelemetry traces across every service boundary, and turn real failures into automated CI tests.
+> *"Agent = Model + Harness. If you're not the model, you're the harness."* — **Vivek Trivedy**, LangChain ([post](https://x.com/Vtrivedy10/status/2031408954517971368))
+>
+> *"A decent model with a great harness beats a great model with a bad harness."* — **Addy Osmani**, [*Agent Harness Engineering*](https://www.oreilly.com/radar/agent-harness-engineering/) (O'Reilly Radar)
 
-The course moves one stage at a time. You do not need paid API keys to run the core labs, tests, or benchmarks.
+This is an open-source, **AI-first flight simulator** for engineering reliable AI agents. Books and articles can explain what an agent harness is; this repo gives you a **live working-but-flawed agent on Day 0—paired with your own local AI coding agent (`claude`, `opencode`, `pi`, `codex`, `gemini`, or IDE) as a tutor—that you diagnose, harden, benchmark, and compile into a shareable interactive Capstone Demo (`showcase/index.html`)**.
+
+### Why Learn Here (The AI-First Flight Simulator)
+1. **A Runnable Working-but-Flawed Harness on Minute 1 (`npm run demo` & `npm run eval:bench`):** No blank files or boilerplate walls. Clone the repo and the incident-triage agent *already runs*—complete with real-world bugs (`1.9% pass^3`, `0%` prompt-injection block, cache-breaking compaction, orphaned MCP spans, `4.7×` token overcounts). You diagnose the trace, fix the harness layer, and watch your live benchmark scoreboard climb to `100%`.
+2. **AI-First Coaching with Your Own Local Agent (`npm run coach`):** During `npm run init`, pick your default local coding agent (`claude`, `opencode`, `pi`, `codex`, `gemini`, or Cursor/Antigravity). Run `npm run coach` anytime (or open the repo in your agent) and it pairs with you stage by stage: *what to read → watch the live bug → what to build toward target SLAs → 3-level hints when stuck → recap what you just learned*.
+3. **Distilled Book-Grade Concepts + Dual-Altitude Sidebars:** Concise chapters synthesize O'Reilly Radar, LangChain, Anthropic Labs, and martinfowler.com. Experienced engineers solve straight from trace symptoms and behavioral SLAs; novices open collapsible *Foundations* and *Guided Walkthrough* sidebars whenever they want scaffolding.
+4. **A Shareable Working Capstone Demo (`npm run capstone`):** Completing Modules 1–4 compiles a standalone, zero-dependency interactive **`showcase/index.html`** simulator (plus `CASE-STUDY.md` and `INTERVIEW-TALK-TRACK.md`) captured from your own code execution and 120-trial A/B benchmark. `$0` API cost offline.
+
+![Agent = Model + Harness — Two Buckets, Six Pillars](docs/assets/agent-harness-architecture.svg)
 
 ---
 
 ## How This Repo Is Organized
 
-- **`main` branch (default):** The hands-on starter workspace. Each module lives in its own folder under `modules/` (`LAB.md` + starter TypeScript file with `TODO` stubs) so you see checks fail first, write the fix, and verify it passes.
+- **`main` branch (default):** The **working-but-flawed starter harness**. Every module folder under `modules/` runs out of the box with a realistic naive anti-pattern (`LAB.md` + runnable naive TypeScript) so you observe real symptoms first, engineer the fix to pass behavioral & benchmark SLAs, and watch your scoreboard climb.
 - **Progressive solution branches:** Each module has its own cumulative solution branch so you can compare one module at a time—or start cleanly at any module without spoiling later ones:
   - `solution-module-1` — Module 1 solved
   - `solution-module-2` — Modules 1–2 solved
   - `solution-module-3` — Modules 1–3 solved
   - `solution-module-4` (and `solution`) — All 4 modules solved
-- **`showcase/`:** Empty until you run `npm run broadcast` in the Capstone (reference examples live in `docs/example-showcase/`).
+- **`showcase/`:** Compiled when you run `npm run capstone` (or `npm run broadcast`)—producing an interactive standalone **`showcase/index.html`** working demo alongside your metric-backed case study and interview notes.
 
 ---
 
@@ -26,31 +36,34 @@ You need **Node 22+** and a terminal. Run setup once before starting Module 1:
 
 ```bash
 npm install
-npm run init      # saves .course/profile.json, runs doctor (fixing issues), and offers to launch the UI
+npm run init      # configures handle + default AI coach CLI (claude/opencode/pi/codex), runs doctor, offers UI
 ```
 
-From there, pick how you want to work through the material:
+From there, pick how you want to work through the material (all modes share `.course/progress.json`):
 
-- **Local web guide (recommended):** Press Enter when `npm run init` asks to launch the UI (or run `npm run ui` anytime) and open `http://localhost:4310`. It opens to your current module, hides later tools until you reach them, and tracks your progress.
-- **Coding-agent coach:** Open this repo in Claude Code, Codex, Antigravity, or Cursor and say *"Start the course"*. Canonical skills live in `.agents/skills/` (symlinked to `.claude/skills/`, with `CLAUDE.md` pointing to `AGENTS.md`).
+- **AI-first CLI / IDE coach (recommended):** Run **`npm run coach`** to launch your configured local agent (`claude`, `opencode`, `pi`, `codex`, `gemini`) directly into a stage-aware tutoring session—or open this repo in Cursor / Antigravity / Claude Code and say *"Start the course"*. Use `npm run coach -- stuck` when blocked and `npm run coach -- recap` to review what you learned.
+- **Local web workbench (pair with your coach):** Press Enter when `npm run init` asks to launch the UI (or run `npm run ui` anytime) and open `http://localhost:4310`. Includes the **Guided Path**, the **Live Agent Lab**, one-click AI Coach prompt copy buttons, the **Field Guide**, and Progress tracking.
 - **Plain markdown:** Open [COURSE.md](COURSE.md) and begin with **Module 1**.
-- **Big-picture guide & glossary:** Read [docs/AGENT-SYSTEMS-OVERVIEW.md](docs/AGENT-SYSTEMS-OVERVIEW.md) for a high-level walkthrough of how harnesses, agent turns, tool calls, compaction, retrieval, OpenTelemetry tracing, and CI evals fit together across the industry.
+- **Field Guide & glossary:** Read [docs/AGENT-SYSTEMS-OVERVIEW.md](docs/AGENT-SYSTEMS-OVERVIEW.md) for the complete mental model—`Agent = Model + Harness`, the 6 core pillars, Birgitta Böckeler's Guides vs. Sensors control matrix, Anthropic's long-running harness patterns, and the industry stack map.
 
 ---
 
 ## Course Outline
 
-The course is **4 modules + a Capstone** (after completing the 2-minute Stage 0 setup above). Each module teaches a transferable engineering skill first, then applies it with concrete tools (while noting common alternatives):
+The course is **4 modules + a Capstone** (after completing the 2-minute Stage 0 setup above). Each module targets specific pillars across the **State Bucket** and **Environment Bucket**, pairing book-grade concepts and collapsible sidebars with hands-on labs that harden the production agent *and* build, trace, and evaluate your own mini-agent:
 
-- **Module 1 — Safe Harness Architecture and Eval-First Design:** Separate reads from writes, enforce approvals in code, fence untrusted output, and measure `pass@3` vs. `pass^3` (`npm run check -- 1`).
-  *Tools used:* Pi, Promptfoo · *Alternatives:* LangGraph, OpenAI/Anthropic Agent SDKs, Inspect AI, DeepEval.
-- **Module 2 — Stateful Execution, Exact Search, and Edge Tracing:** Co-locate BM25 lexical search beside hibernating state, compact context without losing IDs, and collect OTLP traces (`npm run check -- 2`).
-  *Tools used:* Cloudflare Durable Objects, SQLite FTS5, Cloudflare `otlp` / `cf sql` · *Alternatives:* Temporal, Restate, Postgres `tsvector`, Honeycomb, Grafana Tempo.
-- **Module 3 — Cross-Boundary Tracing, Token Accounting, and Tool Context:** Propagate W3C `traceparent` across HTTP and JSON-RPC tool servers, and deduplicate token and cache counts (`npm run check -- 3`).
-  *Tools used:* Claude Traces, MCP (`SEP-414`) · *Alternatives:* OpenInference / OpenLLMetry, Arize Phoenix, Helicone, Datadog.
-- **Module 4 — Production Traces to Automated CI Regression Tests:** Turn live trace failures into `< 2s` offline fixtures and wire backend-agnostic OTLP export (`npm run check -- 4`).
-  *Tools used:* Braintrust (or self-hosted Langfuse), GitHub Actions · *Alternatives:* LangSmith, W&B Weave, Confident AI, GitLab CI.
-- **Capstone — Verification, Case Study, and Technical Walkthrough:** Pass the full verification gate, write up what you learned, and generate `showcase/` notes (`npm run broadcast`).
+- **Module 1 — Action Surface, Trust Boundaries & Your First Traced Pi Mini-Agent** *(Environment Bucket: Pillars 4–5)*: Build ACI output guardrails (`harness-guardrails.ts`) and your own live traced Pi mini-agent (`mini-agent.ts`) with `defineTool`, `ToolPark` approvals, and `wrapTool` (`npm run check -- 1`).
+  *Platforms:* Pi Durable, Promptfoo · *Alternatives:* LangGraph, Temporal, OpenAI/Anthropic Agent SDKs, Zod/Pydantic, Inspect AI, DeepEval.
+- **Module 2 — State Substrate: Context Injection, Compaction, Persistence & Edge Tracing** *(State Bucket: Pillars 1–3 + Edge Observe)*: Build exact BM25/FTS5 retrieval (`lexical-retrieval.ts`), prefix-preserving compaction with pinned IDs, and a 4-silent-failure edge trace detector (`context-compactor.ts`) (`npm run check -- 2`).
+  *Platforms:* Cloudflare Durable Objects, SQLite FTS5, Cloudflare `otlp` / `cf sql` · *Alternatives:* Temporal, Restate, Postgres `tsvector`, DuckDB/ClickHouse, Honeycomb, Grafana Tempo.
+- **Module 3 — Cross-Boundary Tracing, MCP `SEP-414` & Token Math** *(Environment Bucket: Pillars 5–6a)*: Build MCP `SEP-414` `_meta.traceparent` extraction + `metadata_only`/`undici`/750 KB SDK privacy policy (`mcp-trace-context.ts`) and 4-rule token deduplication (`token-dedup.ts`) (`npm run check -- 3`).
+  *Platforms:* Claude Traces, MCP (`SEP-414`), Cloudflare OTLP · *Alternatives:* OpenInference / OpenLLMetry, Arize Phoenix, Helicone, Datadog, Sentry.
+- **Module 4 — The Harness Ratchet: Braintrust/Langfuse Evals & CI Gates** *(Environment Bucket: Pillar 6b)*: Implement `pass@k` / `pass^k` + transcript graders (`eval-metrics.ts`) and Braintrust computational scorers + portable Braintrust/Langfuse OTLP export (`mini-agent-eval.ts`) (`npm run check -- 4`).
+  *Platforms:* Braintrust (or self-hosted Langfuse), GitHub Actions · *Alternatives:* LangSmith, W&B Weave, Confident AI, GitLab CI, Buildkite.
+- **Capstone — Compile Working Demo, Verify & Defend Architecture:** Pass the full verification gate and run `npm run capstone` to compile your interactive **`showcase/index.html`** working demo, case study, and interview talk track from your real code and benchmark deltas.
+
+### Foundational Sources
+This curriculum builds on [Addy Osmani's *Agent Harness Engineering*](https://www.oreilly.com/radar/agent-harness-engineering/) (O'Reilly Radar), [Vivek Trivedy's `Agent = Model + Harness`](https://x.com/Vtrivedy10/status/2031408954517971368), [Anthropic Labs' *Harness design for long-running application development*](https://www.anthropic.com/research/harness-design-long-running-apps), and [Birgitta Böckeler's *Harness engineering for coding agent users*](https://martinfowler.com/articles/harness-engineering.html) (martinfowler.com).
 
 ---
 
@@ -120,14 +133,15 @@ Run `npm run eval:bench` to reproduce these numbers locally (saved to `evals/rep
 ## Common Commands
 
 ```bash
-npm run init        # One-step setup: profile, doctor check + fixes, and optional UI launch
-npm run doctor      # Re-run Node 22 SQLite FTS5, packages, and Wrangler config checks
-npm run progress    # Show saved progress across setup, Modules 1–4, and Capstone
-npm run ui          # Open the stage-by-stage guide on http://localhost:4310
-npm run check -- 1  # Verify Module 1 (or 2, 3, 4, or omit for all)
-npm run stuck -- 1  # Show 3-level hints for Module 1
-npm run eval:bench  # Run the 60-trial A/B benchmark
+npm run init        # One-step setup: handle, default AI coach CLI, doctor checks, optional UI
+npm run coach       # Launch your default AI agent coach (`coach -- stuck` or `coach -- recap`)
+npm run demo        # Run your live working agent (try: npm run demo -- prompt-injection)
+npm run ui          # Open Guided Path, Live Agent Lab & Field Guide on http://localhost:4310
+npm run next        # Show exact current stage, files to edit, and next command
+npm run check -- 1  # Verify Module 1 behavioral & SLA targets (or 2, 3, 4, or omit for all)
+npm run stuck -- 1  # Show 3-level hints for Module 1 (or mini-agent, compaction, etc.)
+npm run eval:bench  # Run the 120-trial A/B benchmark and watch Variant B climb as you build
 npm run eval:replay # Replay the 3 captured failure traces (< 2s)
-npm run broadcast   # Generate your showcase/ case study and interview notes
+npm run capstone    # Compile interactive showcase/index.html demo + case study & talk track
 npm run feedback    # Open a pre-filled GitHub issue for bugs or feedback
 ```
